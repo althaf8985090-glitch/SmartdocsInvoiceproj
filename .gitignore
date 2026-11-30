@@ -1,5 +1,7 @@
 .env
 !.env.example
+.cursor/
+docs/
 .venv/
 venv/
 __pycache__/
