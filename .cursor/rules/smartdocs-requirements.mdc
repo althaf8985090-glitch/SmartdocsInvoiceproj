@@ -1,0 +1,18 @@
+---
+description: SmartDocs confirmed requirements, assumptions, and honesty rules
+alwaysApply: true
+---
+
+# SmartDocs requirements
+
+- Treat `docs/REQUIREMENTS.md` and `docs/QUESTIONS_AND_ASSUMPTIONS.md` as the source of truth.
+- Implement confirmed requirements. Write a new assumption into `docs/QUESTIONS_AND_ASSUMPTIONS.md` before coding it.
+- Do not invent customer policies, council names beyond the documented sample entity, or verification results.
+- Prefer a smaller finished workflow over a larger partial one.
+- Do not present mock extraction, an unwired screen, or a planned endpoint as working behaviour.
+- Put a command in the README only after that command has been run successfully.
+
+```text
+Bad:  "Gemini extraction verified" when no API call was made.
+Good: Record a blocker in docs/DEVELOPMENT_LOG.md and test with the mock provider.
+```

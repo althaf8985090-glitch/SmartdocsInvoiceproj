@@ -1,0 +1,21 @@
+---
+description: Financial correctness, validation, and approval safeguards
+alwaysApply: true
+---
+
+# Financial safeguards
+
+- Use `decimal.Decimal` and MongoDB Decimal128 for money. API amounts are strings. Do not use binary floats for amounts.
+- Compare or total money only within one ISO currency. A currency without a configured threshold stays a review item.
+- Keep original extraction JSON immutable. Corrections update the reviewed invoice only.
+- Revalidate on the server after edits, and again inside the approval transaction.
+- A human approves invoices. There is no automatic approval and no payment execution.
+- The uploader cannot approve that invoice. Enforce it in the backend, including for a direct API call.
+- Confirmed duplicates, missing required fields, and other blocking findings stop approval.
+- Audit a financial correction in the same transaction: field, old value, new value, user, time, and reason.
+- Ignore client-supplied validation status, workflow status, and role.
+
+```python
+# Bad: approve because the body says safe_to_approve.
+# Good: reload the row, match version, reject self-approval, run the rules, then commit.
+```

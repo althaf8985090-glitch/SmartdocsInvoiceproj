@@ -1,0 +1,19 @@
+---
+description: Modular design, documentation, and test expectations
+alwaysApply: true
+---
+
+# Engineering practice
+
+- Keep route handlers thin. Put rules in services, validation functions, and repositories.
+- Document developer-authored Python modules, classes, and functions, and document TypeScript components, hooks, and services. Explain why financial or security logic exists.
+- Use strict TypeScript and typed Python. Preserve working behaviour when changing it.
+- Update `docs/DEVELOPMENT_LOG.md` at each milestone. Update the README when setup or behaviour changes.
+- Add tests for the rule you change, run them, and record the real result.
+- Explain a stack or architecture change in `docs/ARCHITECTURE.md` before adopting it.
+- Do not add Redis, Celery, or another service unless this file's sibling plan is updated with a concrete reason.
+
+```text
+Bad:  a monetary comparison added only in the React form.
+Good: a documented Python rule with a unit test on the tolerance boundary.
+```
