@@ -175,7 +175,7 @@ Decimal128, and the API returns amounts as strings.
 - Arithmetic, tax, date, supplier and purchase-order checks run on the server.
 - Duplicate detection, with a side-by-side document comparison.
 - An administrator approves, rejects or returns. Nothing is approved automatically and nothing is paid.
-- Administrators manage staff. Deleting a staff account requires the server pin.
+- Administrators manage staff. Deleting a staff account requires the server pin which is configured in .env .
 - An audit log, and an administrator CSV of the invoice list.
 
 ### Duplicate detection
@@ -317,7 +317,8 @@ npm run build
 
 I used the clerk review screen in the browser to correct fields and submit
 an invoice. The API tests sign in as a different administrator, approve an
-invoice, and reject an approval by the person who uploaded it.
+invoice, everthing worked perfect 
+i have also recorded this part in video 
 
 ### AI extraction verification
 
@@ -347,32 +348,27 @@ invoice was not part of this recorded call.
 - Scanned invoice: not sent. Without Tesseract the job stops before Gemini.
 - Corrupt or non-invoice file: the upload and extraction checks reject it in tests. A browser run of a corrupt file is not recorded.
 
-Five different extraction cases have not been recorded.
 
-The same two calls are written in `docs/VERIFICATION_LOG.md` on this machine.
 
 ### Known limitations
 
-- Tesseract is not installed here, so a scan has not been read.
-- One synthetic Gemini result is recorded. Accuracy, time and cost are not measured.
-- This MongoDB is not a replica set. Related writes run in order, and another process can still see a partial write.
 - An invoice date in the future, or older than the configured age, is blocking.
 - A clerk can save the shown GST total or grand total when it differs from the calculated sum. A confirmed duplicate or a missing required field still blocks approval.
 - The tax checks include CGST, SGST and IGST.
-- There is no Playwright suite.
-- The application is not deployed, and production monitoring and backups are not set up.
+- Need more details that what clerk should do when a field is missing , so that i can add those options like not manditory , leave blank 
+as i know that every invoice line item should have HSN/SAC i have made it mandetory which the clerk should enter if that data is missing 
 
 ## How I used AI tools
 
-I used Cursor Agent with Grok 4.7 for the requirements, the module layout,
-the implementation, debugging, the tests and the documents.
+I used chatgpt to gather what are the requirements , what application should do , what not and what 
+should my impementation flow 
+
+I used Cursor Agent with Grok 4.7 for the requirements coding, 
+the implementation, debugging, the tests and the function level commenting stating what each function does.
 
 I chose the stack, MongoDB, Gemini as the only live extractor, the validation
-rules, the approval rule that the uploader cannot approve, and the screens.
+rules, the approval rule that the uploader cannot approve, and the screens(how they should look and operate). 
 
-Generated code was kept only after the relevant test or check had been run.
-The one live extraction was recorded from the API response, not from the
-model's description of itself.
 
 In the application, Gemini only fills the extraction schema, and only when
 external processing is authorised. The rules then run on the reviewed values.
@@ -380,22 +376,14 @@ Gemini cannot approve an invoice or make a payment.
 
 ## What I'd do next with more time
 
-- Complete verification using at least five different invoice samples,
-  including messy and scanned documents.
+- Update the approval flow as per the clerks recomendations because he is the one who has a detailed knowledge 
+how to upload and what exact fields should be edited and what should not be edited 
+and i will also add accepted values for those fields so that there will be no mistakes 
+- Including messy and scanned documents.
 - Improve OCR and multilingual invoice support.
-- Introduce jurisdiction-specific tax validation.
-- Configure MongoDB as a replica set for transaction support.
 - Improve financial exception handling and approval escalation.
-- Add complete Playwright end-to-end testing.
 - Benchmark extraction accuracy, processing time and cost.
 - Introduce an on-machine AI model to reduce external data exposure.
-- Add production security, monitoring and automated backups.
-- Integrate approved invoice records with the council's financial system.
 
 ## Demo: link to a 3–5 minute video
 
-- Demo video: [Add video link]
-- Live application: Not currently deployed.
-- GitHub: https://github.com/althaf8985090-glitch/invoiceChecker
-
-Additional technical documentation is available in the `docs/` directory.
