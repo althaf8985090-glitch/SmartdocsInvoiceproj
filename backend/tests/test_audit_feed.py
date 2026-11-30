@@ -70,6 +70,7 @@ def test_audit_feed_pages_and_matches_one_day(
     assert rejected.status_code == 422
     del mongo_database
 
+
 def _event(database: AppDatabase, *, action: str, when: datetime) -> None:
     """Insert one stored audit row at a known time."""
     database.audit_logs.insert_one(

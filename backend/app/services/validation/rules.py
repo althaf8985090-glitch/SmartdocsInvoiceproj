@@ -49,6 +49,7 @@ _UNTAXED_TYPES = frozenset({"bill_of_supply", "non_gst"})
 _PAYMENT_STATUS = frozenset({"paid", "partial", "unpaid", "unknown"})
 _PAYMENT_METHOD = frozenset({"cash", "bank_transfer", "upi", "cheque", "card", "unknown"})
 
+
 @dataclass(frozen=True)
 class Finding:
     """One validation result before it is stored.
@@ -69,6 +70,7 @@ class Finding:
     expected_value: str | None = None
     actual_value: str | None = None
 
+
 @dataclass(frozen=True)
 class ReviewedLine:
     """One reviewed line. Amounts are decimals, never binary floats."""
@@ -86,6 +88,7 @@ class ReviewedLine:
     cgst: Decimal | None = None
     sgst: Decimal | None = None
     igst: Decimal | None = None
+
 
 @dataclass(frozen=True)
 class ReviewedInvoice:
@@ -149,6 +152,7 @@ class ReviewedInvoice:
     customer_gstin_approved: bool = False
     po_already_used: bool = False
 
+
 def evaluate_invoice(
     invoice: ReviewedInvoice,
     *,
@@ -180,11 +184,12 @@ def evaluate_invoice(
     findings.extend(_confidence_findings(invoice.low_confidence_fields))
     return findings
 
+
 def gstin_shape(value: str | None) -> bool:
     """Return whether the text is a 15-character GSTIN shape.
 
     The check is the published pattern only. It does not call the GST portal.
-    
+
 
     Args:
         value: Printed GSTIN, or None when the document has none.
@@ -196,6 +201,7 @@ def gstin_shape(value: str | None) -> bool:
         return False
     compact = value.replace(" ", "").upper()
     return _GSTIN.fullmatch(compact) is not None
+
 
 _CONFIDENCE_FIELD = {
     "Supplier": "supplier_name_reviewed",
@@ -209,11 +215,12 @@ _CONFIDENCE_FIELD = {
     "Line total": "line_total",
 }
 
+
 def _confidence_findings(fields: tuple[str, ...]) -> list[Finding]:
     """Return one check for each field whose score is low or unknown.
 
     The sentence names that field. The clerk clears it by saving the field.
-    
+
     """
     if not fields:
         return []
@@ -226,6 +233,7 @@ def _confidence_findings(fields: tuple[str, ...]) -> list[Finding]:
         )
         for label in fields
     ]
+
 
 def zero_when_absent(name: str, amount: Decimal | None) -> Decimal | None:
     """Return 0 when discount, additional charges, or tax is not on the document.
@@ -243,6 +251,7 @@ def zero_when_absent(name: str, amount: Decimal | None) -> Decimal | None:
         return Decimal("0.00")
     return amount
 
+
 def derive_status(findings: list[Finding], open_codes: set[str]) -> str:
     """Derive validation status from findings that are still open.
 
@@ -259,6 +268,7 @@ def derive_status(findings: list[Finding], open_codes: set[str]) -> str:
     if any(item.severity == "WARNING" for item in open_findings):
         return "NEEDS_REVIEW"
     return "SAFE_TO_APPROVE"
+
 
 def parse_invoice_date(raw: str | None, *, uk_context: bool) -> tuple[date | None, bool]:
     """Parse a reviewed date without guessing an ambiguous numeric date.
@@ -307,6 +317,7 @@ def parse_invoice_date(raw: str | None, *, uk_context: bool) -> tuple[date | Non
     except ValueError:
         return None, ambiguous
 
+
 def _named_month_date(text: str) -> date | None:
     """Read a date that names an English month, such as 02 November 2026."""
     tokens = [token.strip(".") for token in text.replace(",", " ").replace("-", " ").split()]
@@ -322,6 +333,7 @@ def _named_month_date(text: str) -> date | None:
         return _calendar_date(int(tokens[2]), month_first, day_second)
     return None
 
+
 def _day_token(token: str) -> int | None:
     """Return a day number, allowing a trailing st, nd, rd, or th."""
     text = token.casefold()
@@ -333,9 +345,11 @@ def _day_token(token: str) -> int | None:
         return None
     return int(text)
 
+
 def _year_token(token: str) -> bool:
     """Return whether the token is a four-digit year."""
     return len(token) == 4 and token.isdigit()
+
 
 def _calendar_date(year: int, month: int, day: int) -> date | None:
     """Return the date, or None when the day does not exist in that month."""
@@ -344,11 +358,13 @@ def _calendar_date(year: int, month: int, day: int) -> date | None:
     except ValueError:
         return None
 
+
 def normalise_number(raw: str | None) -> str:
     """Return the stored invoice-number key, or an empty string."""
     if raw is None:
         return ""
     return normalise_invoice_number(raw)
+
 
 def minor_tolerance(currency: str | None, minor_units: int) -> Decimal:
     """Return the arithmetic slack for one currency.
@@ -363,6 +379,7 @@ def minor_tolerance(currency: str | None, minor_units: int) -> Decimal:
     exponent = _EXPONENTS.get(currency or "", 2)
     return Decimal(minor_units) / (Decimal(10) ** exponent)
 
+
 def _document(invoice: ReviewedInvoice) -> list[Finding]:
     """Report a file that is not an invoice or cannot be read."""
     if invoice.document_assessment == "not_invoice":
@@ -376,6 +393,7 @@ def _document(invoice: ReviewedInvoice) -> list[Finding]:
             )
         ]
     return []
+
 
 def _required(invoice: ReviewedInvoice) -> list[Finding]:
     """Name each required Indian invoice field that is still empty.
@@ -427,15 +445,18 @@ def _required(invoice: ReviewedInvoice) -> list[Finding]:
         for label, field_name in missing
     ]
 
+
 def _missing_sentence(label: str) -> str:
     """Return a readable sentence for one empty required field."""
     if label == "payment terms":
         return "Payment terms are missing."
     return f"The {label} is missing."
 
+
 def _present(value: object) -> bool:
     """Return whether a reviewed text value was entered."""
     return value is not None and str(value).strip() != ""
+
 
 def _excused(invoice: ReviewedInvoice, key: str) -> bool:
     """Return whether the clerk confirmed this absence.
@@ -448,6 +469,7 @@ def _excused(invoice: ReviewedInvoice, key: str) -> bool:
     if key == "supplier_gstin" and invoice.invoice_type not in _UNTAXED_TYPES:
         return False
     return True
+
 
 def _missing_lines(invoice: ReviewedInvoice) -> list[tuple[str, str]]:
     """Return the line parts a clerk still has to enter.
@@ -475,6 +497,7 @@ def _missing_lines(invoice: ReviewedInvoice) -> list[tuple[str, str]]:
             if blank and not _excused(invoice, f"line_{index}_{suffix}")
         )
     return missing
+
 
 def _identity(invoice: ReviewedInvoice) -> list[Finding]:
     """Check GSTIN shape, invoice number, and the closed lists of choices."""
@@ -577,19 +600,23 @@ def _identity(invoice: ReviewedInvoice) -> list[Finding]:
         )
     return findings
 
+
 def _digit_count(value: str) -> int:
     """Count digits in a phone number, ignoring spaces and punctuation."""
     return sum(1 for char in value if char.isdigit())
+
 
 def _email_shape(value: str) -> bool:
     """Return whether the text has one @ and a dot in the domain."""
     local, separator, domain = value.partition("@")
     return bool(separator and local and "." in domain and " " not in value)
 
+
 def _unparsed_numeric(invoice: ReviewedInvoice) -> bool:
     """Return whether the invoice date text is present but not a date."""
     parsed, _ambiguous = parse_invoice_date(invoice.invoice_date_raw, uk_context=invoice.uk_context)
     return invoice.invoice_date is None and invoice.invoice_date_raw is not None and parsed is None
+
 
 def _dates(
     invoice: ReviewedInvoice,
@@ -656,6 +683,7 @@ def _dates(
             )
         )
     return findings
+
 
 def _money(invoice: ReviewedInvoice, minor_units: int) -> list[Finding]:
     """Check totals, tax, and the supplier approval limit."""
@@ -743,6 +771,7 @@ def _money(invoice: ReviewedInvoice, minor_units: int) -> list[Finding]:
         findings.extend(_supplier_limit(invoice))
     return findings
 
+
 def _gst_split(invoice: ReviewedInvoice) -> Decimal | None:
     """Return CGST + SGST + IGST when the invoice itemises a split.
 
@@ -754,6 +783,7 @@ def _gst_split(invoice: ReviewedInvoice) -> Decimal | None:
     if all(part is None or part == 0 for part in parts):
         return None
     return sum((part or Decimal("0") for part in parts), Decimal("0"))
+
 
 def _line_plus_tax(invoice: ReviewedInvoice, slack: Decimal) -> Decimal | None:
     """Return the grand total implied by the line totals.
@@ -778,6 +808,7 @@ def _line_plus_tax(invoice: ReviewedInvoice, slack: Decimal) -> Decimal | None:
     discount = _present_or_zero(zero_when_absent("discount_amount", invoice.discount_amount))
     charges = _present_or_zero(zero_when_absent("additional_charges", invoice.additional_charges))
     return line_sum - discount + charges + tax
+
 
 def _supplier_limit(invoice: ReviewedInvoice) -> list[Finding]:
     """Block a total above the supplier's own approval limit.
@@ -809,11 +840,13 @@ def _supplier_limit(invoice: ReviewedInvoice) -> list[Finding]:
         ]
     return []
 
+
 def _present_or_zero(amount: Decimal | None) -> Decimal:
     """Return the decimal, using zero only when the amount is absent."""
     if amount is None:
         return Decimal("0.00")
     return amount
+
 
 def _expected_total(invoice: ReviewedInvoice) -> Decimal | None:
     """Return subtotal minus discount, plus charges, plus GST unless tax is inclusive.
@@ -833,6 +866,7 @@ def _expected_total(invoice: ReviewedInvoice) -> Decimal | None:
     if invoice.tax_treatment == "inclusive":
         return net
     return net + tax
+
 
 def _supplier_and_po(invoice: ReviewedInvoice) -> list[Finding]:
     """Check the supplier match and a required purchase order."""
@@ -878,6 +912,7 @@ def _supplier_and_po(invoice: ReviewedInvoice) -> list[Finding]:
                 )
             )
     return findings
+
 
 def _duplicates(invoice: ReviewedInvoice) -> list[Finding]:
     """Report a confirmed or potential duplicate."""

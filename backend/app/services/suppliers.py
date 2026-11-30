@@ -78,6 +78,7 @@ def register_supplier(
         )
     return str(supplier_id)
 
+
 def list_suppliers(database: AppDatabase) -> list[dict[str, object]]:
     """Return suppliers and their aliases for the administrator screen.
 
@@ -110,6 +111,7 @@ def list_suppliers(database: AppDatabase) -> list[dict[str, object]]:
         }
         for row in rows
     ]
+
 
 def update_supplier(
     database: AppDatabase,
@@ -245,6 +247,7 @@ def update_supplier(
                 new_value=str(is_active).lower(),
             )
 
+
 def list_active_suppliers(database: AppDatabase) -> list[dict[str, object]]:
     """Return active suppliers a clerk can copy onto an invoice.
 
@@ -259,6 +262,7 @@ def list_active_suppliers(database: AppDatabase) -> list[dict[str, object]]:
     """
     rows = database.suppliers.find({"is_active": True}).sort("registered_name", 1)
     return [_party_fields(row) for row in rows]
+
 
 def request_supplier(
     database: AppDatabase,
@@ -313,6 +317,7 @@ def request_supplier(
         )
     return str(request_id)
 
+
 def list_supplier_requests(database: AppDatabase) -> list[dict[str, object]]:
     """Return open supplier requests for the administrator.
 
@@ -332,6 +337,7 @@ def list_supplier_requests(database: AppDatabase) -> list[dict[str, object]]:
         }
         for row in rows
     ]
+
 
 def accept_supplier_request(
     database: AppDatabase,
@@ -414,6 +420,7 @@ def accept_supplier_request(
         )
     return str(supplier_id)
 
+
 def dismiss_supplier_request(database: AppDatabase, actor: User, request_id: UUID) -> None:
     """Reject a supplier request without creating the supplier.
 
@@ -442,6 +449,7 @@ def dismiss_supplier_request(database: AppDatabase, actor: User, request_id: UUI
             old_value=str(current.get("registered_name") or ""),
             new_value="dismissed",
         )
+
 
 def _store_supplier(
     database: AppDatabase,
@@ -488,6 +496,7 @@ def _store_supplier(
     )
     return supplier_id
 
+
 def _party_fields(row: dict[str, object]) -> dict[str, object]:
     """Return the supplier fields a clerk may copy."""
     return {
@@ -499,6 +508,7 @@ def _party_fields(row: dict[str, object]) -> dict[str, object]:
         "phone": row.get("phone") or "",
         "email": row.get("email") or "",
     }
+
 
 def _approval_limit(amount: str, currency: str) -> tuple[Decimal, str]:
     """Return a non-negative approval limit and its ISO currency.
@@ -525,6 +535,7 @@ def _approval_limit(amount: str, currency: str) -> tuple[Decimal, str]:
         raise SupplierRejected("Enter the approval limit currency as a three-letter code.")
     return limit, code
 
+
 def _threshold_text(value: object) -> str | None:
     """Return a stored approval limit as a decimal string."""
     if value is None:
@@ -534,11 +545,13 @@ def _threshold_text(value: object) -> str | None:
     except (AttributeError, TypeError, ValueError):
         return str(value)
 
+
 def _stored_text(value: object) -> str | None:
     """Return a stored supplier value as text."""
     if value is None:
         return None
     return str(value)
+
 
 def _checked_supplier(
     registered_name: str,
@@ -558,6 +571,7 @@ def _checked_supplier(
     cleaned = [alias.strip() for alias in aliases if alias.strip()]
     tax_number = None if tax_registration_number is None else tax_registration_number.strip()
     return name, tax_number or None, cleaned
+
 
 def _replace_aliases(database: AppDatabase, supplier_id: UUID, aliases: list[str]) -> None:
     """Replace every alias for one supplier."""

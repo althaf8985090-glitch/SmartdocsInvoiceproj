@@ -26,12 +26,14 @@ from app.services.validation.engine import list_findings, refresh_review_checks
 
 router = APIRouter(prefix="/invoices", tags=["review"])
 
+
 class CorrectionBody(BaseModel):
     """Reviewed fields changed by the uploader."""
 
     version: int = Field(ge=1)
     reason: str
     fields: dict[str, str]
+
 
 class ReasonBody(BaseModel):
     """A version and the reason for a review action."""
@@ -41,6 +43,7 @@ class ReasonBody(BaseModel):
     rule_code: str = ""
     resolution: str = ""
 
+
 class DecisionBody(BaseModel):
     """An approval decision. The role in this body is ignored."""
 
@@ -48,6 +51,7 @@ class DecisionBody(BaseModel):
     decision: str
     reason: str = ""
     role: str | None = None
+
 
 @router.get("/{invoice_id}/fields")
 def read_fields(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, object]:
@@ -62,6 +66,7 @@ def read_fields(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, object]
         Field rows. A verified badge is not an approval.
     """
     return list_review_fields(db, principal.user, invoice_id)
+
 
 @router.get("/{invoice_id}/findings")
 def read_findings(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, object]:
@@ -95,6 +100,7 @@ def read_findings(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, objec
         ]
     }
 
+
 @router.get("/{invoice_id}/duplicates")
 def read_duplicates(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, object]:
     """Return duplicate hints inside the caller's privacy scope.
@@ -108,6 +114,7 @@ def read_duplicates(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, obj
         Match hints. A clerk does not see another employee's invoice.
     """
     return {"items": visible_duplicates(db, principal.user, invoice_id)}
+
 
 @router.post("/{invoice_id}/corrections")
 def correct(
@@ -134,6 +141,7 @@ def correct(
         fields=body.fields,
     )
 
+
 @router.post("/{invoice_id}/acknowledgements")
 def acknowledge(
     invoice_id: UUID, body: ReasonBody, db: Db, principal: Ready, _: Csrf
@@ -159,6 +167,7 @@ def acknowledge(
         reason=body.reason,
     )
     return {"validation_status": status}
+
 
 @router.post("/{invoice_id}/duplicates/{match_id}")
 def resolve(
@@ -193,6 +202,7 @@ def resolve(
     )
     return {"validation_status": status}
 
+
 @router.post("/{invoice_id}/duplicates/{match_id}/proceed")
 def proceed(
     invoice_id: UUID,
@@ -224,6 +234,7 @@ def proceed(
     )
     return {"validation_status": status}
 
+
 @router.post("/{invoice_id}/submit")
 def submit(invoice_id: UUID, body: ReasonBody, db: Db, principal: Ready, _: Csrf) -> dict[str, str]:
     """Submit an invoice whose checks are clear.
@@ -240,6 +251,7 @@ def submit(invoice_id: UUID, body: ReasonBody, db: Db, principal: Ready, _: Csrf
     """
     status = submit_invoice(db, principal.user, invoice_id, version=body.version)
     return {"workflow_status": status}
+
 
 @router.post("/{invoice_id}/decision")
 def decide(

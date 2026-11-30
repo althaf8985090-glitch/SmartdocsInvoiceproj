@@ -34,6 +34,7 @@ def test_the_earliest_invoice_keeps_the_purchase_order() -> None:
     assert uses["PO-1002"] == ("first", "100")
     assert "NA" not in uses
 
+
 def test_created_by_uses_the_stored_person_then_the_audit() -> None:
     """The stored creator wins. An older order uses the creation audit."""
     from app.services.purchase_orders import creator_names

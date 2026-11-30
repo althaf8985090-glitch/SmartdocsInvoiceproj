@@ -26,6 +26,7 @@ _indexes_ready = False
 _transactions_available: bool | None = None
 _transaction: ContextVar[Any] = ContextVar("mongo_transaction", default=None)
 
+
 class AppCollection:
     """A collection that joins the current multi-document transaction.
 
@@ -55,6 +56,7 @@ class AppCollection:
             return attribute(*args, **kwargs)
 
         return call
+
 
 class AppDatabase:
     """The SmartDocs database handle used by services."""
@@ -87,6 +89,7 @@ class AppDatabase:
         """
         return self._database.command(command)
 
+
 def get_client() -> MongoClient[dict[str, Any]]:
     """Return the shared client, creating it on the first call.
 
@@ -103,6 +106,7 @@ def get_client() -> MongoClient[dict[str, Any]]:
         )
     return _client
 
+
 def get_database() -> AppDatabase:
     """Return the application database and ensure indexes once."""
     global _indexes_ready
@@ -111,6 +115,7 @@ def get_database() -> AppDatabase:
         ensure_indexes(database)
         _indexes_ready = True
     return database
+
 
 def ensure_indexes(database: AppDatabase) -> None:
     """Create the unique indexes the financial rules rely on.
@@ -163,6 +168,7 @@ def ensure_indexes(database: AppDatabase) -> None:
     )
     database.invoice_documents.create_index("sha256", name="ix_invoice_documents_sha256")
 
+
 def ping() -> bool:
     """Return whether MongoDB answered a ping.
 
@@ -174,6 +180,7 @@ def ping() -> bool:
         logger.warning("database ping failed", extra={"error_type": type(exc).__name__})
         return False
     return True
+
 
 @contextmanager
 def unit_of_work(database: AppDatabase) -> Iterator[None]:
@@ -200,6 +207,7 @@ def unit_of_work(database: AppDatabase) -> Iterator[None]:
         finally:
             _transaction.reset(token)
 
+
 def _can_use_transactions(client: MongoClient[dict[str, Any]]) -> bool:
     """Return whether this server can commit a multi-document transaction.
 
@@ -219,6 +227,7 @@ def _can_use_transactions(client: MongoClient[dict[str, Any]]) -> bool:
     if not available:
         logger.warning("MongoDB transactions are unavailable; writes are sequential")
     return available
+
 
 def reset_client() -> None:
     """Drop the cached client. Used by tests that change the database name."""

@@ -17,6 +17,7 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
     service: str = Field(examples=["smartdocs-api"])
 
+
 class ReadyResponse(BaseModel):
     """Readiness result for the API and its database."""
 

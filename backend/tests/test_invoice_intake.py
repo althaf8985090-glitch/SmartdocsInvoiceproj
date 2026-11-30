@@ -20,9 +20,11 @@ from pymongo.collection import Collection
 
 PASSWORD = "Correct-Horse-4"
 
+
 def test_synced_storage_is_refused() -> None:
     with pytest.raises(DocumentStoreError):
         assert_private_storage(Path(r"C:\Users\someone\OneDrive\invoices"))
+
 
 def test_bad_type_is_rejected(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -32,6 +34,7 @@ def test_bad_type_is_rejected(client: TestClient, mongo_database) -> None:
     assert response.json()["error"]["code"] == "unsupported_file_type"
     assert _stored_files() == []
 
+
 def test_oversize_file_is_rejected(client: TestClient, mongo_database) -> None:
     _limits(mongo_database, max_bytes=32)
     token = _sign_in(client, role="clerk")
@@ -40,6 +43,7 @@ def test_oversize_file_is_rejected(client: TestClient, mongo_database) -> None:
     assert response.json()["error"]["code"] == "file_too_large"
     assert _stored_files() == []
 
+
 def test_too_many_pages_is_rejected(client: TestClient, mongo_database) -> None:
     _limits(mongo_database, max_pages=1)
     token = _sign_in(client, role="clerk")
@@ -47,6 +51,7 @@ def test_too_many_pages_is_rejected(client: TestClient, mongo_database) -> None:
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "too_many_pages"
     assert _stored_files() == []
+
 
 def test_overlapping_pdf_reads_still_accept_the_file() -> None:
     """Two threads may inspect a PDF. PDFium is locked so neither call fails."""
@@ -59,6 +64,7 @@ def test_overlapping_pdf_reads_still_accept_the_file() -> None:
         results = list(pool.map(lambda _: inspect_invoice_bytes(payload, max_pages=5), range(8)))
     assert {item.page_count for item in results} == {2}
 
+
 def test_corrupt_pdf_is_rejected(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     token = _sign_in(client, role="clerk")
@@ -66,6 +72,7 @@ def test_corrupt_pdf_is_rejected(client: TestClient, mongo_database) -> None:
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "unreadable_document"
     assert _stored_files() == []
+
 
 def test_path_like_name_stays_inside_storage(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -94,6 +101,7 @@ def test_path_like_name_stays_inside_storage(client: TestClient, mongo_database)
     assert stored[0].name != "secret.pdf"
     assert stored[0].read_bytes() == payload
 
+
 def test_same_bytes_keep_the_same_hash(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     token = _sign_in(client, role="admin")
@@ -108,6 +116,7 @@ def test_same_bytes_keep_the_same_hash(client: TestClient, mongo_database) -> No
     assert listed.status_code == 200
     assert listed.json()["total"] == 2
     assert {item["sha256"] for item in listed.json()["items"]} == {first.json()["sha256"]}
+
 
 def test_clerk_cannot_read_another_clerks_invoice(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -130,10 +139,12 @@ def test_clerk_cannot_read_another_clerks_invoice(client: TestClient, mongo_data
         assert document.content == _png()
         assert "storage" not in document.text.casefold()
 
+
 def test_signed_out_list_is_rejected(client: TestClient, mongo_database) -> None:
     response = client.get("/api/v1/invoices")
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "authentication_required"
+
 
 def test_temporary_password_cannot_upload(client: TestClient, mongo_database) -> None:
     email = _email()
@@ -146,6 +157,7 @@ def test_temporary_password_cannot_upload(client: TestClient, mongo_database) ->
     assert response.json()["error"]["code"] == "password_change_required"
     assert _stored_files() == []
 
+
 def _limits(database: object, *, max_bytes: int = 10 * 1024 * 1024, max_pages: int = 20) -> None:
     settings: Collection = database.system_settings  # type: ignore[attr-defined]
     settings.insert_many(
@@ -156,6 +168,7 @@ def _limits(database: object, *, max_bytes: int = 10 * 1024 * 1024, max_pages: i
     )
     _clear_storage()
 
+
 def _sign_in(client: TestClient, *, role: str) -> str:
     email = _email()
     _insert_user_from_client(client, email, role)
@@ -163,11 +176,13 @@ def _sign_in(client: TestClient, *, role: str) -> str:
     assert signed_in.status_code == 200
     return str(signed_in.json()["csrf_token"])
 
+
 def _insert_user_from_client(client: TestClient, email: str, role: str) -> None:
     """Insert through the app database after the test client has connected."""
     from app.core.database import get_database
 
     _insert_user(get_database(), email=email, role=role)
+
 
 def _insert_user(
     database: object,
@@ -188,6 +203,7 @@ def _insert_user(
     users: Collection = database.users  # type: ignore[attr-defined]
     users.insert_one(user_document(user))
 
+
 def _login(client: TestClient, email: str):
     issued = client.get("/api/v1/auth/csrf")
     assert issued.status_code == 200
@@ -197,6 +213,7 @@ def _login(client: TestClient, email: str):
         json={"email": email, "password": PASSWORD},
         headers={"X-CSRF-Token": token},
     )
+
 
 def _upload(
     client: TestClient,
@@ -212,8 +229,10 @@ def _upload(
         headers={"X-CSRF-Token": token},
     )
 
+
 def _email() -> str:
     return f"user-{uuid4()}@northwind.example"
+
 
 def _clear_storage() -> None:
     root = get_settings().storage_path
@@ -222,11 +241,13 @@ def _clear_storage() -> None:
         if path.is_file():
             path.unlink()
 
+
 def _stored_files() -> list[Path]:
     root = get_settings().storage_path
     if not root.exists():
         return []
     return [path for path in root.iterdir() if path.is_file() and not path.name.startswith(".")]
+
 
 def _png() -> bytes:
     def chunk(tag: bytes, data: bytes) -> bytes:
@@ -240,6 +261,7 @@ def _png() -> bytes:
         + chunk(b"IDAT", zlib.compress(b"\x00\xff\x00\x00"))
         + chunk(b"IEND", b"")
     )
+
 
 def _pdf(*, pages: int) -> bytes:
     document = pdfium.PdfDocument.new()

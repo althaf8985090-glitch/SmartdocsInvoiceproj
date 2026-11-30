@@ -45,6 +45,7 @@ def test_line_summary_sums_each_column() -> None:
     lines[1]["cells"]["rate"]["value"] = ""
     assert _line_summary(lines, "30.00")["rate"] is None
 
+
 def test_field_badge_follows_the_stored_checks() -> None:
     from app.services.invoices.fields import field_badge, field_reasons
 
@@ -55,6 +56,7 @@ def test_field_badge_follows_the_stored_checks() -> None:
     assert field_badge("Harbour", None, False) == "verified"
     assert field_badge(None, "unknown", False, True) == "verified"
     assert field_reasons(None, None, [], flagged=False) == ["Not extracted."]
+
 
 def test_review_fields_badge_the_extracted_invoice(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -88,6 +90,7 @@ def test_review_fields_badge_the_extracted_invoice(client: TestClient, mongo_dat
         _sign_in(other_client, role="clerk")
         hidden = other_client.get(f"/api/v1/invoices/{invoice_id}/fields")
         assert hidden.status_code == 404
+
 
 def test_absent_amounts_are_stored_as_zero(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -145,6 +148,7 @@ def test_absent_amounts_are_stored_as_zero(client: TestClient, mongo_database) -
     )
     assert stored["extraction_json"]["tax_total"] is None
 
+
 def test_an_edit_records_the_initial_value_and_the_new_one(
     client: TestClient, mongo_database
 ) -> None:
@@ -179,9 +183,8 @@ def test_an_edit_records_the_initial_value_and_the_new_one(
     assert changes["invoice_number_raw"] == ("INV-1001", "INV-1002")
     assert changes["line_1_description"] == ("Paper", "Folders")
 
-def test_one_save_lists_only_the_fields_that_changed(
-    client: TestClient, mongo_database
-) -> None:
+
+def test_one_save_lists_only_the_fields_that_changed(client: TestClient, mongo_database) -> None:
     """An unchanged amount is left out, and the changes stay in one entry."""
     _limits(mongo_database)
     _supplier(mongo_database)
@@ -208,6 +211,7 @@ def test_one_save_lists_only_the_fields_that_changed(
     assert len(saved) == 1
     names = [change["field_name"] for change in saved[0]["changes"]]
     assert names == ["invoice_number_raw", "customer_name"]
+
 
 def test_a_changed_confirmed_date_must_be_confirmed_again(
     client: TestClient, mongo_database
@@ -266,11 +270,13 @@ def test_a_changed_confirmed_date_must_be_confirmed_again(
     assert ("invoice_date_confirmed", "confirmed", "not confirmed") in pairs
     assert pairs.count(("invoice_date_confirmed", "not confirmed", "confirmed")) == 2
 
+
 def test_currency_totals_are_not_added_across_currencies() -> None:
     totals = currency_groups(
         [("GBP", Decimal("0.10")), ("GBP", Decimal("0.20")), ("USD", Decimal("1"))]
     )
     assert totals == {"GBP": "0.30", "USD": "1"}
+
 
 def test_review_submit_and_separation_of_duties(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -356,6 +362,7 @@ def test_review_submit_and_separation_of_duties(client: TestClient, mongo_databa
     )
     assert refused.status_code == 409
 
+
 def test_duplicate_hint_hides_another_clerks_invoice(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     _supplier(mongo_database)
@@ -372,6 +379,7 @@ def test_duplicate_hint_hides_another_clerks_invoice(client: TestClient, mongo_d
         assert item["matched_invoice_id"] is None
         assert item["matched_invoice_number"] is None
         assert created.json()["id"] not in hints.text
+
 
 def test_report_is_formula_safe_and_clerk_cannot_export(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -403,6 +411,7 @@ def test_report_is_formula_safe_and_clerk_cannot_export(client: TestClient, mong
         assert setting.status_code == 422
         assert setting.json()["error"]["code"] == "safeguard_fixed"
 
+
 def test_same_file_copies_the_stored_extraction(client: TestClient, mongo_database) -> None:
     from app.services.extraction.providers import ExtractionFailure
 
@@ -431,6 +440,7 @@ def test_same_file_copies_the_stored_extraction(client: TestClient, mongo_databa
     processing = client.get(f"/api/v1/invoices/{second_id}/processing")
     assert processing.json()["reused_file"] is True
     assert first.json()["id"] != second_id
+
 
 def test_same_file_does_not_copy_a_read_that_missed_the_line_columns(
     client: TestClient, mongo_database
@@ -469,6 +479,7 @@ def test_same_file_does_not_copy_a_read_that_missed_the_line_columns(
     assert processing.json()["reused_file"] is False
     assert processing.json()["error_code"] == "extraction_schema_rejected"
 
+
 def test_proceed_anyway_clears_a_potential_duplicate(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     _supplier(mongo_database)
@@ -500,6 +511,7 @@ def test_proceed_anyway_clears_a_potential_duplicate(client: TestClient, mongo_d
     )
     assert refused.status_code == 409
 
+
 def test_invoice_list_pages_and_filters_by_number(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     clerk = _sign_in(client, role="clerk")
@@ -528,6 +540,7 @@ def test_invoice_list_pages_and_filters_by_number(client: TestClient, mongo_data
     assert literal.status_code == 200
     assert literal.json()["total"] == 0
 
+
 def test_repeated_invoice_number_is_marked_on_the_list(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     _supplier(mongo_database)
@@ -541,6 +554,7 @@ def test_repeated_invoice_number_is_marked_on_the_list(client: TestClient, mongo
     items = listed.json()["items"]
     assert len(items) == 2
     assert all(item["duplicate_found"] is True for item in items)
+
 
 def test_staff_can_delete_an_unapproved_invoice(client: TestClient, mongo_database) -> None:
     from app.core.config import get_settings
@@ -586,6 +600,7 @@ def test_staff_can_delete_an_unapproved_invoice(client: TestClient, mongo_databa
     )
     assert sentence == "Ada deleted an invoice (INV-44)."
 
+
 def test_admin_can_delete_another_persons_unapproved_invoice(
     client: TestClient, mongo_database
 ) -> None:
@@ -601,6 +616,7 @@ def test_admin_can_delete_another_persons_unapproved_invoice(
         )
         assert removed.status_code == 204
     assert client.get(f"/api/v1/invoices/{invoice_id}").status_code == 404
+
 
 def test_approved_invoice_cannot_be_deleted(client: TestClient, mongo_database) -> None:
     from app.core.config import get_settings
@@ -637,6 +653,7 @@ def test_approved_invoice_cannot_be_deleted(client: TestClient, mongo_database) 
         )
         assert refused.status_code == 409
 
+
 def _supplier(database: object) -> None:
     database.suppliers.insert_one(  # type: ignore[attr-defined]
         {
@@ -651,6 +668,7 @@ def _supplier(database: object) -> None:
             "is_active": True,
         }
     )
+
 
 def _settings():
     from app.core.config import Settings

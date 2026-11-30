@@ -10,6 +10,7 @@ def test_health_is_ok(client) -> None:
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["X-Request-ID"]
 
+
 def test_ready_hides_database_errors(client) -> None:
     response = client.get("/api/v1/ready")
     assert response.status_code in {200, 503}
@@ -22,6 +23,7 @@ def test_ready_hides_database_errors(client) -> None:
     assert "traceback" not in lowered
     assert "password" not in lowered
     assert "mongodb://" not in lowered
+
 
 def test_unknown_route_is_not_an_internal_error(client) -> None:
     response = client.get("/api/v1/missing")

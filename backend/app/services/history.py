@@ -40,6 +40,7 @@ _FIELD_LABELS = {
     "registered_name": "supplier name",
 }
 
+
 def invoice_history(database: AppDatabase, user: User, invoice_id: UUID) -> dict[str, object]:
     """Return the stored events for one invoice the caller may open.
 
@@ -70,6 +71,7 @@ def invoice_history(database: AppDatabase, user: User, invoice_id: UUID) -> dict
     )
     return {"items": _present(database, _collapse_saves(rows), viewer=user, voice="invoice")}
 
+
 _UPLOAD_ACTIONS = frozenset({"invoice.uploaded"})
 _DELETION_ACTIONS = frozenset({"invoice.deleted", "user.deleted"})
 _CHANGE_ACTIONS = frozenset(
@@ -87,6 +89,7 @@ _CHANGE_ACTIONS = frozenset(
     }
 )
 _AUDIT_GROUPS = ("operations", "upload", "changes", "deletion")
+
 
 def organisation_feed(
     database: AppDatabase,
@@ -128,6 +131,7 @@ def organisation_feed(
         "counts": _group_counts(database, time_query),
     }
 
+
 def invoice_sentence(action: str, actor_name: str, *, viewer_is_actor: bool) -> str:
     """Return one invoice-history sentence.
 
@@ -149,6 +153,7 @@ def invoice_sentence(action: str, actor_name: str, *, viewer_is_actor: bool) -> 
     if viewer_is_actor:
         return f"You {verb}."
     return f"{actor_name} {verb}."
+
 
 def organisation_sentence(
     action: str,
@@ -228,6 +233,7 @@ def organisation_sentence(
         return " ".join(sentence.split())
     return f"{actor_name} recorded {action.replace('.', ' ')}."
 
+
 def _present(
     database: AppDatabase,
     rows: list[dict[str, object]],
@@ -288,6 +294,7 @@ def _present(
         )
     return items
 
+
 def _collapse_saves(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     """Join the field rows from one save into one history event."""
     collapsed: list[dict[str, object]] = []
@@ -312,6 +319,7 @@ def _collapse_saves(rows: list[dict[str, object]]) -> list[dict[str, object]]:
         collapsed.append(merged)
     return collapsed
 
+
 def _save_key(row: dict[str, object]) -> tuple[str, ...] | None:
     """Return the key that ties field rows from one Save click."""
     if str(row.get("action") or "") != "invoice.corrected":
@@ -325,6 +333,7 @@ def _save_key(row: dict[str, object]) -> tuple[str, ...] | None:
         moment = created if created.tzinfo is not None else created.replace(tzinfo=UTC)
         second = moment.astimezone(UTC).replace(microsecond=0).isoformat()
     return ("second", str(row.get("actor_user_id")), _text(row.get("reason")) or "", second)
+
 
 def _correction_changes(row: dict[str, object]) -> list[dict[str, str | None]]:
     """Return the changed fields for one save, in the order they were stored."""
@@ -347,6 +356,7 @@ def _correction_changes(row: dict[str, object]) -> list[dict[str, str | None]]:
         )
     return changes
 
+
 def _display_same(old: str | None, new: str | None) -> bool:
     """Return whether a stored history row repeats the same value."""
     left = (old or "").strip()
@@ -360,6 +370,7 @@ def _display_same(old: str | None, new: str | None) -> bool:
     except InvalidOperation:
         return False
 
+
 def _time_query(at: datetime | None, until: datetime | None = None) -> dict[str, object]:
     """Match one local day, or every stored event when no day is chosen."""
     if at is None:
@@ -368,11 +379,13 @@ def _time_query(at: datetime | None, until: datetime | None = None) -> dict[str,
     end = _utc(until) if until is not None else start + timedelta(days=1)
     return {"created_at": {"$gte": start, "$lt": end}}
 
+
 def _utc(moment: datetime) -> datetime:
     """Return one instant in UTC."""
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=UTC)
     return moment.astimezone(UTC)
+
 
 def _group_query(group: str) -> dict[str, object]:
     """Limit a page to one audit tab. An empty group keeps every action."""
@@ -387,6 +400,7 @@ def _group_query(group: str) -> dict[str, object]:
         return {"action": {"$nin": sorted(known)}}
     return {}
 
+
 def _group_counts(database: AppDatabase, time_query: dict[str, object]) -> dict[str, int]:
     """Count each tab. A chosen second limits every count to that second."""
     pipeline: list[dict[str, object]] = []
@@ -398,6 +412,7 @@ def _group_counts(database: AppDatabase, time_query: dict[str, object]) -> dict[
         counts[_bucket(str(row.get("_id") or ""))] += int(row.get("count") or 0)
     return counts
 
+
 def _bucket(action: str) -> str:
     """Place one stored action in the same tab as the audit screen."""
     if action in _UPLOAD_ACTIONS:
@@ -407,6 +422,7 @@ def _bucket(action: str) -> str:
     if action in _CHANGE_ACTIONS:
         return "changes"
     return "operations"
+
 
 def _actor_names(database: AppDatabase, actor_ids: set[str]) -> dict[str, str]:
     """Load display names for the actors on one page of events."""
@@ -423,12 +439,14 @@ def _actor_names(database: AppDatabase, actor_ids: set[str]) -> dict[str, str]:
         names[str(row["_id"])] = full_name or email or "A staff member"
     return names
 
+
 def _text(value: object) -> str | None:
     """Return stored audit text, or None when the field was empty."""
     if value is None:
         return None
     text = str(value).strip()
     return text or None
+
 
 def _iso(value: object) -> str | None:
     """Return an ISO timestamp for a stored clock value."""

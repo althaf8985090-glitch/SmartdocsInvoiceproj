@@ -22,6 +22,7 @@ class SafeguardError(Exception):
         super().__init__(code)
         self.code = code
 
+
 def reject_self_approval(actor_id: UUID, uploaded_by: UUID) -> None:
     """Refuse an approval by the person who uploaded the invoice.
 
@@ -35,6 +36,7 @@ def reject_self_approval(actor_id: UUID, uploaded_by: UUID) -> None:
     if actor_id == uploaded_by:
         raise SafeguardError("self_approval_forbidden")
 
+
 def reject_uploader_change(current: UUID, proposed: UUID) -> None:
     """Refuse a change to the stored uploader.
 
@@ -47,6 +49,7 @@ def reject_uploader_change(current: UUID, proposed: UUID) -> None:
     """
     if current != proposed:
         raise SafeguardError("uploader_immutable")
+
 
 def reject_extraction_rewrite(current_json: object, proposed_json: object) -> None:
     """Refuse a change to stored extraction JSON.
@@ -62,6 +65,7 @@ def reject_extraction_rewrite(current_json: object, proposed_json: object) -> No
     """
     if current_json != proposed_json:
         raise SafeguardError("extraction_result_immutable")
+
 
 def reject_audit_mutation() -> None:
     """Refuse an update or delete of an audit document.

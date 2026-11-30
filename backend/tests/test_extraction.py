@@ -58,9 +58,11 @@ def test_one_bad_amount_does_not_discard_the_document() -> None:
     long_fraction = StructuredExtractionResult.model_validate({"grand_total": 1.23456789})
     assert long_fraction.grand_total is None
 
+
 def test_short_page_needs_more_text() -> None:
     assert usable_embedded_text("INV-1") is False
     assert usable_embedded_text("Invoice INV-1001 from Harbour Office Supplies") is True
+
 
 def test_high_confidence_requires_the_source_text() -> None:
     pages = [PageContent(number=1, text="Total 10.00", source="ocr")]
@@ -71,31 +73,38 @@ def test_high_confidence_requires_the_source_text() -> None:
     capped = cap_confidence(result, pages)
     assert capped.field_confidence["grand_total"] == "medium"
 
+
 def test_embedded_pdf_text_is_read() -> None:
     text = "Invoice INV-1001 from Harbour Office Supplies"
     pages = read_pages(_text_pdf(text), "application/pdf")
     assert pages[0].source == "embedded"
     assert "INV-1001" in pages[0].text
 
+
 def test_sparse_pdf_page_needs_ocr() -> None:
     pages = read_pages(_text_pdf("INV"), "application/pdf")
     assert pages[0].source == "needs_ocr"
+
 
 def test_page_preview_is_a_png() -> None:
     png = render_page_png(_text_pdf("Invoice INV-1001 from Harbour Office Supplies"), 1)
     assert png.startswith(b"\x89PNG")
 
+
 def test_page_image_renders() -> None:
     image = render_page_image(_text_pdf("Invoice INV-1001 from Harbour Office Supplies"), 1)
     assert image.size[0] > 0
+
 
 def test_gemini_is_rejected_without_authorisation() -> None:
     with pytest.raises(ValidationError):
         _settings(ai_provider="gemini")
 
+
 def test_mock_provider_is_rejected_in_production() -> None:
     with pytest.raises(ValidationError):
         _settings(ai_provider="mock", app_env="production")
+
 
 def test_gemini_request_has_no_tools() -> None:
     body = gemini_request_body([PageContent(number=1, text="INV-1001", source="embedded")])
@@ -107,9 +116,11 @@ def test_gemini_request_has_no_tools() -> None:
     assert "due_date" in instruction
     assert "invoice_number_raw" in instruction
 
+
 def test_removed_provider_name_is_rejected() -> None:
     with pytest.raises(ValidationError):
         _settings(ai_provider="local")
+
 
 def test_gemini_outage_stays_on_gemini() -> None:
     called: list[str] = []
@@ -136,6 +147,7 @@ def test_gemini_outage_stays_on_gemini() -> None:
     assert called
     assert all(url.startswith("https://generativelanguage.googleapis.com/") for url in called)
 
+
 def test_image_does_not_call_a_model_when_ocr_is_missing() -> None:
     def opener(request, timeout):  # noqa: ANN001
         del request, timeout
@@ -153,6 +165,7 @@ def test_image_does_not_call_a_model_when_ocr_is_missing() -> None:
     with pytest.raises(ExtractionFailure) as caught:
         provider.extract(_png(), "image/png")
     assert caught.value.code == "ocr_unavailable"
+
 
 def test_mock_job_is_labelled_and_can_be_replaced(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -182,6 +195,7 @@ def test_mock_job_is_labelled_and_can_be_replaced(client: TestClient, mongo_data
     assert previous["is_current"] is False
     assert sum(row["is_current"] for row in stored) == 1
 
+
 def test_other_clerk_cannot_read_processing_status(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
     token = _sign_in(client, role="clerk")
@@ -192,6 +206,7 @@ def test_other_clerk_cannot_read_processing_status(client: TestClient, mongo_dat
         response = other.get(f"/api/v1/invoices/{invoice_id}/processing")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "invoice_not_found"
+
 
 def test_stuck_job_is_failed(client: TestClient, mongo_database) -> None:
     _limits(mongo_database)
@@ -225,6 +240,7 @@ def test_stuck_job_is_failed(client: TestClient, mongo_database) -> None:
     assert closed["error_code"] == "unreadable_document"
     assert closed["can_reread"] is False
 
+
 def test_missing_gemini_key_does_not_call_google() -> None:
     called: list[str] = []
 
@@ -247,6 +263,7 @@ def test_missing_gemini_key_does_not_call_google() -> None:
     assert caught.value.code == "gemini_not_configured"
     assert caught.value.retryable is False
     assert called == []
+
 
 def test_gemini_http_error_hides_the_key_and_can_be_retried() -> None:
     secret = "synthetic-key-not-real"
@@ -272,6 +289,7 @@ def test_gemini_http_error_hides_the_key_and_can_be_retried() -> None:
     assert caught.value.code == "gemini_unavailable"
     assert caught.value.retryable is True
     assert secret not in str(caught.value)
+
 
 def test_gemini_keeps_a_short_json_number_and_rejects_a_bad_response() -> None:
     accepted = (
@@ -319,6 +337,7 @@ def test_gemini_keeps_a_short_json_number_and_rejects_a_bad_response() -> None:
         assert caught.value.code == "extraction_schema_rejected"
         assert caught.value.retryable is True
 
+
 def test_gemini_adapter_parses_a_fake_response_and_is_not_the_default() -> None:
     seen: list[str] = []
 
@@ -355,6 +374,7 @@ def test_gemini_adapter_parses_a_fake_response_and_is_not_the_default() -> None:
     assert seen[0].startswith("https://generativelanguage.googleapis.com/")
     assert Settings.model_fields["ai_provider"].default == "gemini"
 
+
 def _settings(**overrides: object) -> Settings:
     values: dict[str, object] = {
         "mongodb_uri": "mongodb://localhost:27017",
@@ -364,6 +384,7 @@ def _settings(**overrides: object) -> Settings:
     }
     values.update(overrides)
     return Settings(**values)  # type: ignore[arg-type]
+
 
 def test_line_keeps_a_printed_gst_amount_and_a_dash_unit() -> None:
     """A GST rate may include a percent sign. A dash is a real unit."""
@@ -379,6 +400,7 @@ def test_line_keeps_a_printed_gst_amount_and_a_dash_unit() -> None:
     assert line.unit == "-"
     assert line.gst_rate == "18"
     assert line.gst_amount == "1517.80"
+
 
 def _text_pdf(text: str) -> bytes:
     stream = f"BT /F1 24 Tf 72 720 Td ({text}) Tj ET".encode()

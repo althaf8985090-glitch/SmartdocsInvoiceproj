@@ -15,10 +15,12 @@ from app.schemas.health import HealthResponse, ReadyResponse
 
 router = APIRouter(tags=["system"])
 
+
 @router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Report that the API process is running."""
     return HealthResponse(status="ok", service="smartdocs-api")
+
 
 @router.get("/ready", response_model=ReadyResponse)
 def ready() -> JSONResponse:

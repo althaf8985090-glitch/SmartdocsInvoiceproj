@@ -107,44 +107,44 @@ export function PurchaseOrdersPage(): ReactElement {
           ) : null}
         </section>
       ) : (
-      <section className="ledger-roster" aria-label="Purchase orders">
-        {orders.isPending ? <p className="ledger-empty">Loading purchase orders.</p> : null}
-        {orders.isError ? (
-          <p className="ledger-alert">The purchase orders could not be loaded.</p>
-        ) : null}
-        {orders.data && orders.data.items.length === 0 ? (
-          <p className="ledger-empty">No purchase orders yet.</p>
-        ) : null}
-        {orders.data &&
-        orders.data.items.length > 0 &&
-        available.length === 0 &&
-        needle.length === 0 ? (
-          <p className="ledger-empty">No purchase orders are available.</p>
-        ) : null}
-        {orders.data && available.length === 0 && needle.length > 0 ? (
-          <p className="ledger-empty">No purchase orders found.</p>
-        ) : null}
-        {available.map((order) => (
-          <button
-            className="team-row"
-            type="button"
-            key={order.id}
-            data-inactive={order.status === "open" ? "false" : "true"}
-            aria-label={`Settings for ${order.po_reference}`}
-            onClick={() => {
-              setAdding(false);
-              setViewing(order);
-            }}
-          >
-            <span className="team-identity">
-              <span className="ledger-list-name">{order.po_reference}</span>
-            </span>
-            <span className="team-gear" aria-hidden="true">
-              <SettingsIcon />
-            </span>
-          </button>
-        ))}
-      </section>
+        <section className="ledger-roster" aria-label="Purchase orders">
+          {orders.isPending ? <p className="ledger-empty">Loading purchase orders.</p> : null}
+          {orders.isError ? (
+            <p className="ledger-alert">The purchase orders could not be loaded.</p>
+          ) : null}
+          {orders.data && orders.data.items.length === 0 ? (
+            <p className="ledger-empty">No purchase orders yet.</p>
+          ) : null}
+          {orders.data &&
+          orders.data.items.length > 0 &&
+          available.length === 0 &&
+          needle.length === 0 ? (
+            <p className="ledger-empty">No purchase orders are available.</p>
+          ) : null}
+          {orders.data && available.length === 0 && needle.length > 0 ? (
+            <p className="ledger-empty">No purchase orders found.</p>
+          ) : null}
+          {available.map((order) => (
+            <button
+              className="team-row"
+              type="button"
+              key={order.id}
+              data-inactive={order.status === "open" ? "false" : "true"}
+              aria-label={`Settings for ${order.po_reference}`}
+              onClick={() => {
+                setAdding(false);
+                setViewing(order);
+              }}
+            >
+              <span className="team-identity">
+                <span className="ledger-list-name">{order.po_reference}</span>
+              </span>
+              <span className="team-gear" aria-hidden="true">
+                <SettingsIcon />
+              </span>
+            </button>
+          ))}
+        </section>
       )}
       {viewing ? (
         <>
@@ -202,7 +202,11 @@ export function PurchaseOrdersPage(): ReactElement {
               />
             </label>
             <div className="ledger-actions">
-              <button className="ledger-button-quiet" type="button" onClick={() => setViewing(null)}>
+              <button
+                className="ledger-button-quiet"
+                type="button"
+                onClick={() => setViewing(null)}
+              >
                 Close
               </button>
             </div>

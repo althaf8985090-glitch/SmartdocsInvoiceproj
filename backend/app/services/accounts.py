@@ -70,6 +70,7 @@ class SessionIssued:
     user: User
     session_token: str
 
+
 @dataclass(frozen=True)
 class PasswordReset:
     """An administrator reset. The temporary password is returned once."""
@@ -77,12 +78,14 @@ class PasswordReset:
     user: User
     temporary_password: str
 
+
 @dataclass(frozen=True)
 class AccountCreated:
     """A new account and the password the administrator may copy once."""
 
     user: User
     temporary_password: str
+
 
 def login_user(
     database: AppDatabase,
@@ -165,6 +168,7 @@ def login_user(
         )
     return issued
 
+
 def logout_user(database: AppDatabase, login_session: UserSession, actor: User) -> None:
     """Revoke one session.
 
@@ -186,6 +190,7 @@ def logout_user(database: AppDatabase, login_session: UserSession, actor: User) 
             entity_id=login_session.id,
             action="auth.logout",
         )
+
 
 def change_password(
     database: AppDatabase,
@@ -229,6 +234,7 @@ def change_password(
             entity_id=user.id,
             action="user.password_changed",
         )
+
 
 def create_user(
     database: AppDatabase,
@@ -293,6 +299,7 @@ def create_user(
         raise EmailAlreadyUsed() from exc
     return AccountCreated(user=account, temporary_password=temporary)
 
+
 def setup_account(
     database: AppDatabase,
     user: User,
@@ -351,6 +358,7 @@ def setup_account(
             new_value=name,
         )
     return user
+
 
 def update_profile(
     database: AppDatabase,
@@ -411,6 +419,7 @@ def update_profile(
             )
     return user
 
+
 def list_users(database: AppDatabase) -> list[User]:
     """Return every staff account, without using the password hash.
 
@@ -424,6 +433,7 @@ def list_users(database: AppDatabase) -> list[User]:
     """
     rows = database.users.find().sort([("full_name", 1), ("email", 1)])
     return [user_from_document(row) for row in rows]
+
 
 def delete_user(
     database: AppDatabase,
@@ -485,6 +495,7 @@ def delete_user(
             field_name="email",
             old_value=account.email,
         )
+
 
 def update_user(
     database: AppDatabase,
@@ -555,6 +566,7 @@ def update_user(
         _save_user(database, account)
     return account
 
+
 def reset_password(database: AppDatabase, actor: User, user_id: UUID) -> PasswordReset:
     """Set a temporary password and revoke that account's sessions.
 
@@ -589,6 +601,7 @@ def reset_password(database: AppDatabase, actor: User, user_id: UUID) -> Passwor
         )
     return PasswordReset(user=account, temporary_password=temporary)
 
+
 def find_login_session(database: AppDatabase, token: str | None) -> UserSession | None:
     """Return the session document for a cookie token.
 
@@ -605,6 +618,7 @@ def find_login_session(database: AppDatabase, token: str | None) -> UserSession 
     if document is None:
         return None
     return session_from_document(document)
+
 
 def _checked_profile(full_name: str, phone: str, date_of_birth: str) -> tuple[str, str, str]:
     """Return a name, phone number, and date that are safe to store.
@@ -634,12 +648,14 @@ def _checked_profile(full_name: str, phone: str, date_of_birth: str) -> tuple[st
         raise ProfileRejected("Enter a date of birth that is not in the future.")
     return name, phone.strip(), born.isoformat()
 
+
 def _password_matches(user: User | None, password: str) -> bool:
     """Check a password, or burn the same check when the account is missing."""
     if user is None:
         verify_password(password, _dummy_password_hash())
         return False
     return verify_password(password, user.password_hash)
+
 
 def _dummy_password_hash() -> str:
     """Return one Argon2 hash used to level the timing of unknown emails."""
@@ -648,7 +664,9 @@ def _dummy_password_hash() -> str:
         _DUMMY_HASH = hash_password("Correct-Horse-4")
     return _DUMMY_HASH
 
+
 _DUMMY_HASH: str | None = None
+
 
 def _locked(
     database: AppDatabase,
@@ -673,6 +691,7 @@ def _locked(
     ]
     return login_is_locked(times, now=now, limit=limit, window=window)
 
+
 def _audit_login_failure(database: AppDatabase, user: User | None, email: str) -> None:
     """Record a failed sign-in without the password or the address."""
     if user is None:
@@ -694,6 +713,7 @@ def _audit_login_failure(database: AppDatabase, user: User | None, email: str) -
         action="auth.login_failed",
     )
 
+
 def _open_session(
     database: AppDatabase, settings: Settings, user: User, now: datetime
 ) -> SessionIssued:
@@ -712,9 +732,11 @@ def _open_session(
     database.sessions.insert_one(session_document(row))
     return SessionIssued(user=user, session_token=token)
 
+
 def _active_admin_count(database: AppDatabase) -> int:
     """Return how many active administrators exist, including the target."""
     return int(database.users.count_documents({"role": "admin", "is_active": True}))
+
 
 def _revoke_all_sessions(database: AppDatabase, user_id: UUID) -> None:
     """Mark every open session for an account as revoked."""
@@ -723,6 +745,7 @@ def _revoke_all_sessions(database: AppDatabase, user_id: UUID) -> None:
         {"$set": {"revoked_at": datetime.now(UTC)}},
     )
 
+
 def _find_user(database: AppDatabase, user_id: UUID) -> User | None:
     """Load one account by id."""
     document = database.users.find_one({"_id": str(user_id)})
@@ -730,12 +753,14 @@ def _find_user(database: AppDatabase, user_id: UUID) -> User | None:
         return None
     return user_from_document(document)
 
+
 def _find_user_by_email(database: AppDatabase, email: str) -> User | None:
     """Load one account by normalised email."""
     document = database.users.find_one({"email": email})
     if document is None:
         return None
     return user_from_document(document)
+
 
 def _save_user(database: AppDatabase, user: User) -> None:
     """Replace the stored account document, including the password hash."""

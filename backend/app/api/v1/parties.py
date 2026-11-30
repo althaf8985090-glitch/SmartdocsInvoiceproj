@@ -29,6 +29,7 @@ from app.services.suppliers import (
 
 router = APIRouter(tags=["parties"])
 
+
 class CustomerBody(BaseModel):
     """A customer an administrator can register."""
 
@@ -38,10 +39,12 @@ class CustomerBody(BaseModel):
     shipping_address: str = ""
     state: str = ""
 
+
 class CustomerUpdate(CustomerBody):
     """Editable customer fields. A customer is deactivated, not deleted."""
 
     is_active: bool = True
+
 
 class SupplierRequestBody(BaseModel):
     """A clerk's ask for a supplier that is not in the master yet."""
@@ -49,6 +52,7 @@ class SupplierRequestBody(BaseModel):
     registered_name: str
     tax_registration_number: str | None = None
     note: str = ""
+
 
 class SupplierAcceptance(BaseModel):
     """Supplier details an administrator enters when accepting a request."""
@@ -64,6 +68,7 @@ class SupplierAcceptance(BaseModel):
     approval_threshold: str
     threshold_currency: str
 
+
 @router.get("/parties/suppliers")
 def read_active_suppliers(db: Db, principal: Ready) -> dict[str, object]:
     """Return active suppliers for the invoice review screen.
@@ -78,6 +83,7 @@ def read_active_suppliers(db: Db, principal: Ready) -> dict[str, object]:
     del principal
     return {"items": list_active_suppliers(db)}
 
+
 @router.get("/parties/customers")
 def read_active_customers(db: Db, principal: Ready) -> dict[str, object]:
     """Return active customers for the invoice review screen.
@@ -91,6 +97,7 @@ def read_active_customers(db: Db, principal: Ready) -> dict[str, object]:
     """
     del principal
     return {"items": list_active_customers(db)}
+
 
 @router.post("/parties/supplier-requests")
 def create_supplier_request(
@@ -116,6 +123,7 @@ def create_supplier_request(
     )
     return {"id": request_id}
 
+
 @router.get("/admin/customers")
 def read_customers(db: Db, principal: Admin) -> dict[str, object]:
     """Return the customer master, including inactive customers.
@@ -129,6 +137,7 @@ def read_customers(db: Db, principal: Admin) -> dict[str, object]:
     """
     del principal
     return {"items": list_customers(db)}
+
 
 @router.post("/admin/customers")
 def create_customer(body: CustomerBody, db: Db, principal: Admin, _: Csrf) -> dict[str, str]:
@@ -153,6 +162,7 @@ def create_customer(body: CustomerBody, db: Db, principal: Admin, _: Csrf) -> di
         state=body.state,
     )
     return {"id": customer_id}
+
 
 @router.patch("/admin/customers/{customer_id}")
 def edit_customer(
@@ -187,6 +197,7 @@ def edit_customer(
     )
     return {"id": str(customer_id)}
 
+
 @router.get("/admin/supplier-requests")
 def read_supplier_requests(db: Db, principal: Admin) -> dict[str, object]:
     """Return open requests for a supplier that is not in the master.
@@ -200,6 +211,7 @@ def read_supplier_requests(db: Db, principal: Admin) -> dict[str, object]:
     """
     del principal
     return {"items": list_supplier_requests(db)}
+
 
 @router.post("/admin/supplier-requests/{request_id}/accept")
 def accept_request(
@@ -238,10 +250,9 @@ def accept_request(
     )
     return {"id": supplier_id}
 
+
 @router.post("/admin/supplier-requests/{request_id}/dismiss")
-def close_supplier_request(
-    request_id: UUID, db: Db, principal: Admin, _: Csrf
-) -> dict[str, str]:
+def close_supplier_request(request_id: UUID, db: Db, principal: Admin, _: Csrf) -> dict[str, str]:
     """Reject a supplier request without creating the supplier.
 
     Args:

@@ -119,6 +119,7 @@ _LINE_PARTS = (
 _ROW_PARTS = ("description", "hsn", "quantity", "unit", "rate", "discount", "taxable", "total")
 _TAX_PARTS = ("gst_rate", "gst")
 
+
 def field_reasons(
     value: str | None,
     confidence: str | None,
@@ -156,6 +157,7 @@ def field_reasons(
         reasons.append("An open check still names this field.")
     return reasons
 
+
 def field_badge(
     value: str | None,
     confidence: str | None,
@@ -181,6 +183,7 @@ def field_badge(
     if value is None or value == "":
         return "needs_verification"
     return "verified"
+
 
 def list_review_fields(database: AppDatabase, user: User, invoice_id: UUID) -> dict[str, object]:
     """Return the reviewed fields and their badges for one visible invoice.
@@ -250,6 +253,7 @@ def list_review_fields(database: AppDatabase, user: User, invoice_id: UUID) -> d
         "supplier_approval": _supplier_approval(database, row),
     }
 
+
 def _copied_from_same_file(database: AppDatabase, invoice_id: UUID) -> bool:
     """Return whether the current extraction was copied from an earlier upload."""
     current = database.extraction_results.find_one(
@@ -258,6 +262,7 @@ def _copied_from_same_file(database: AppDatabase, invoice_id: UUID) -> bool:
     )
     payload = {} if current is None else current.get("extraction_json", {})
     return bool(isinstance(payload, dict) and payload.get("reused_from_same_file"))
+
 
 def _open_findings(database: AppDatabase, invoice_id: UUID) -> dict[str, list[str]]:
     """Map each reviewed field to the open check sentences that name it."""
@@ -274,6 +279,7 @@ def _open_findings(database: AppDatabase, invoice_id: UUID) -> dict[str, list[st
             if sentence and sentence not in messages:
                 messages.append(sentence)
     return grouped
+
 
 def _header_field(
     row: dict[str, object],
@@ -302,6 +308,7 @@ def _header_field(
         findings.get(name, []),
         absences,
     )
+
 
 def _line_table(
     database: AppDatabase,
@@ -362,6 +369,7 @@ def _line_table(
         table.append({"number": index, "status": status, "tax_split": split, "cells": cells})
     return table
 
+
 def _tax_split(invoice: dict[str, object]) -> str:
     """Return which GST split the two states select."""
     supplier = _text(invoice.get("supplier_state"))
@@ -371,6 +379,7 @@ def _tax_split(invoice: dict[str, object]) -> str:
     if supplier.casefold() == place.casefold():
         return "cgst_sgst"
     return "igst"
+
 
 def _gst_text(line: dict[str, object]) -> str | None:
     """Return the GST amount, or the sum of a stored split."""
@@ -385,6 +394,7 @@ def _gst_text(line: dict[str, object]) -> str | None:
     if not parts:
         return None
     return format(sum(parts, Decimal("0")), "f")
+
 
 def _supplier_approval(database: AppDatabase, row: dict[str, object]) -> dict[str, str | None]:
     """Return the matched supplier's approval limit for this invoice.
@@ -405,6 +415,7 @@ def _supplier_approval(database: AppDatabase, row: dict[str, object]) -> dict[st
         return empty
     return {"amount": format(money_from_bson(amount), "f"), "currency": currency}
 
+
 def _line_summary(lines: list[dict[str, object]], grand_total: str | None) -> dict[str, object]:
     """Sum each line column only when every line has that value."""
     return {
@@ -416,6 +427,7 @@ def _line_summary(lines: list[dict[str, object]], grand_total: str | None) -> di
         "line_total": _sum_cell(lines, "total"),
         "invoice_total": grand_total,
     }
+
 
 def _sum_cell(lines: list[dict[str, object]], suffix: str) -> str | None:
     """Add one column. A blank cell leaves the total unstated."""
@@ -432,6 +444,7 @@ def _sum_cell(lines: list[dict[str, object]], suffix: str) -> str | None:
             return None
         total += Decimal(value)
     return format(total, "f")
+
 
 def _field(
     name: str,
@@ -471,6 +484,7 @@ def _field(
         "absence": _absence_kind(name) if excused else None,
     }
 
+
 def _correctable_names() -> frozenset[str]:
     """Names the correction endpoint already accepts."""
     header = {name for name, _label in (*_IDENTITY_FIELDS, *_TOTAL_FIELDS)}
@@ -482,12 +496,14 @@ def _correctable_names() -> frozenset[str]:
     )
     return frozenset(header | lines)
 
+
 def _absences(row: dict[str, object]) -> set[str]:
     """Return the confirmed absences stored on the invoice."""
     raw = row.get("accepted_absences")
     if not isinstance(raw, list):
         return set()
     return {str(item) for item in raw if item}
+
 
 def _stored_absence(name: str) -> str:
     """Return the stored absence key for a review field name."""
@@ -497,9 +513,11 @@ def _stored_absence(name: str) -> str:
         return f"line_1_{name[5:]}"
     return name
 
+
 def _excused(name: str, absences: set[str]) -> bool:
     """Return whether this field was confirmed absent."""
     return _stored_absence(name) in absences
+
 
 def _absence_kind(name: str) -> str:
     """Return how the clerk confirmed the absence, for the review screen."""
@@ -519,6 +537,7 @@ def _absence_kind(name: str) -> str:
     }:
         return "left_blank"
     return "not_applicable"
+
 
 def _text(value: object) -> str | None:
     """Render a stored value as text. Money stays a decimal string."""

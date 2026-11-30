@@ -23,6 +23,7 @@ _PNG = b"\x89PNG\r\n\x1a\n"
 _JPEG = b"\xff\xd8\xff"
 _PDF = b"%PDF-"
 
+
 @dataclass(frozen=True)
 class InspectedFile:
     """A file that passed the type, parse, and page checks.
@@ -38,6 +39,7 @@ class InspectedFile:
     page_count: int
     sha256: str
     size_bytes: int
+
 
 def inspect_invoice_bytes(data: bytes, *, max_pages: int) -> InspectedFile:
     """Accept one PDF, PNG, or JPEG within the page limit.
@@ -62,6 +64,7 @@ def inspect_invoice_bytes(data: bytes, *, max_pages: int) -> InspectedFile:
         size_bytes=len(data),
     )
 
+
 def display_filename(raw: str | None) -> str:
     """Return a display name that cannot be used as a path.
 
@@ -81,6 +84,7 @@ def display_filename(raw: str | None) -> str:
         return "invoice"
     return name[:180]
 
+
 def _detect(data: bytes, *, max_pages: int) -> tuple[str, int]:
     """Return the mime type and page count for supported bytes."""
     if data.startswith(_PDF):
@@ -92,6 +96,7 @@ def _detect(data: bytes, *, max_pages: int) -> tuple[str, int]:
         _require_jpeg(data)
         return "image/jpeg", 1
     raise UnsupportedFileType()
+
 
 def _pdf_pages(data: bytes, *, max_pages: int) -> int:
     """Count PDF pages with PDFium and refuse a document over the limit."""
@@ -111,12 +116,14 @@ def _pdf_pages(data: bytes, *, max_pages: int) -> int:
         raise TooManyPages()
     return count
 
+
 def _require_png(data: bytes) -> None:
     """Reject a PNG that does not contain a complete image header and ending."""
     if len(data) < 24 or data[12:16] != b"IHDR" or int.from_bytes(data[8:12], "big") != 13:
         raise UnreadableDocument()
     if not data.endswith(b"IEND\xaeB`\x82") and b"IEND" not in data:
         raise UnreadableDocument()
+
 
 def _require_jpeg(data: bytes) -> None:
     """Reject a JPEG that has no end-of-image marker."""

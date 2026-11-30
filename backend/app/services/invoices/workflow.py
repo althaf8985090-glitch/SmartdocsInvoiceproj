@@ -173,6 +173,7 @@ def correct_invoice(
         status = write_validation(database, invoice_id)
     return {"version": new_version, "validation_status": status}
 
+
 def acknowledge_warning(
     database: AppDatabase,
     user: User,
@@ -236,6 +237,7 @@ def acknowledge_warning(
         )
         return _status_from_open(database, invoice_id)
 
+
 def resolve_duplicate(
     database: AppDatabase,
     user: User,
@@ -297,6 +299,7 @@ def resolve_duplicate(
         )
         return write_validation(database, invoice_id)
 
+
 def proceed_despite_duplicate(
     database: AppDatabase,
     user: User,
@@ -309,7 +312,7 @@ def proceed_despite_duplicate(
 
     The reason is fixed so the browser cannot supply a clearance. A match
     that is already approved, or waiting for approval, stays blocked.
-    
+
 
     Args:
         database: MongoDB database.
@@ -364,6 +367,7 @@ def proceed_despite_duplicate(
             )
         return write_validation(database, invoice_id)
 
+
 def submit_invoice(database: AppDatabase, user: User, invoice_id: UUID, *, version: int) -> str:
     """Send an eligible invoice for approval.
 
@@ -398,6 +402,7 @@ def submit_invoice(database: AppDatabase, user: User, invoice_id: UUID, *, versi
         )
     return "PENDING_APPROVAL"
 
+
 def decide_invoice(
     database: AppDatabase,
     user: User,
@@ -416,7 +421,7 @@ def decide_invoice(
         version: Version the caller reviewed.
         decision: approved, rejected, or returned.
         reason: Required for rejection and return. An approval does not need one.
-            
+
 
     Returns:
         The new workflow status.
@@ -444,6 +449,7 @@ def decide_invoice(
         status = "REJECTED" if decision == "rejected" else "RETURNED_FOR_CORRECTION"
         _record_decision(database, user, invoice_id, version, decision, reason, status)
         return status
+
 
 def delete_invoice(
     database: AppDatabase,
@@ -504,6 +510,7 @@ def delete_invoice(
     if storage_key:
         delete_document(root, storage_key)
 
+
 def visible_duplicates(
     database: AppDatabase, user: User, invoice_id: UUID
 ) -> list[dict[str, object | None]]:
@@ -539,6 +546,7 @@ def visible_duplicates(
     del row
     return visible
 
+
 def _approve(
     database: AppDatabase,
     user: User,
@@ -564,6 +572,7 @@ def _approve(
         database, user, invoice_id, int(row["version"]), "approved", reason, "APPROVED"
     )
     return "APPROVED"
+
 
 def _record_decision(
     database: AppDatabase,
@@ -603,6 +612,7 @@ def _record_decision(
         invoice_id=invoice_id,
     )
 
+
 def _status_from_open(database: AppDatabase, invoice_id: UUID) -> str:
     """Set the validation status from the invoice's open findings."""
     open_rows = list(
@@ -622,6 +632,7 @@ def _status_from_open(database: AppDatabase, invoice_id: UUID) -> str:
     )
     return status
 
+
 def _require_open_warnings_cleared(database: AppDatabase, invoice_id: UUID) -> None:
     """Refuse submission while a warning is still open."""
     open_warning = database.validation_results.find_one(
@@ -629,6 +640,7 @@ def _require_open_warnings_cleared(database: AppDatabase, invoice_id: UUID) -> N
     )
     if open_warning is not None:
         raise TransitionRejected("Acknowledge the open warnings before submitting.")
+
 
 def _editable_row(
     database: AppDatabase, user: User, invoice_id: UUID, version: int
@@ -644,6 +656,7 @@ def _editable_row(
     if int(row.get("version", 1)) != version:
         raise StaleVersion()
     return row
+
 
 def _delete_invoice_children(database: AppDatabase, invoice_id: UUID) -> None:
     """Remove working records for one invoice. Audit rows are left in place."""
@@ -661,6 +674,7 @@ def _delete_invoice_children(database: AppDatabase, invoice_id: UUID) -> None:
         {"$or": [{"invoice_id": key}, {"matched_invoice_id": key}]}
     )
 
+
 def _deletion_label(row: dict[str, object], document: dict[str, object] | None) -> str | None:
     """Return the invoice number, or the filename, for the deletion audit."""
     number = row.get("invoice_number_raw")
@@ -673,6 +687,7 @@ def _deletion_label(row: dict[str, object], document: dict[str, object] | None) 
         return filename.strip()
     return None
 
+
 def _scoped_invoice(database: AppDatabase, user: User, invoice_id: UUID) -> dict[str, object]:
     """Load one invoice, limited to the clerk's own uploads."""
     query: dict[str, str] = {"_id": str(invoice_id)}
@@ -682,6 +697,7 @@ def _scoped_invoice(database: AppDatabase, user: User, invoice_id: UUID) -> dict
     if row is None:
         raise InvoiceNotFound()
     return row
+
 
 def _reject_reused_purchase_order(
     database: AppDatabase, invoice_id: UUID, updates: dict[str, object]
@@ -697,6 +713,7 @@ def _reject_reused_purchase_order(
     holder = purchase_order_uses(database).get(reference)
     if holder is not None and holder[0] != str(invoice_id):
         raise TransitionRejected("That purchase order is already used.")
+
 
 def _changes(
     row: dict[str, object], fields: dict[str, str]
@@ -787,6 +804,7 @@ def _changes(
         raise TransitionRejected("Choose a field to correct.")
     return updates, audits
 
+
 def _clear_date_confirmation(
     row: dict[str, object],
     updates: dict[str, object],
@@ -803,6 +821,7 @@ def _clear_date_confirmation(
     updates["invoice_date_confirmed"] = False
     audits.append(("invoice_date_confirmed", "confirmed", "not confirmed"))
 
+
 def _drop_amount_approval(
     row: dict[str, object],
     updates: dict[str, object],
@@ -817,6 +836,7 @@ def _drop_amount_approval(
         return
     updates[flag] = False
     audits.append((flag, "approved", "not approved"))
+
 
 def _clear_gstin_approval(
     row: dict[str, object],
@@ -838,6 +858,7 @@ def _clear_gstin_approval(
         updates[flag] = False
         audits.append((flag, "approved", "not approved"))
 
+
 def _confirm_fields(
     row: dict[str, object], fields: dict[str, str], updates: dict[str, object]
 ) -> None:
@@ -858,6 +879,7 @@ def _confirm_fields(
     if changed:
         updates["confirmed_fields"] = confirmed
         updates["field_confidence"] = scores
+
 
 def _replace_lines(
     database: AppDatabase,
@@ -883,6 +905,7 @@ def _replace_lines(
     for number, changes in grouped.items():
         _write_line(database, invoice_id, number, changes, audits)
 
+
 def _same_value(old: str | None, new: str, *, money: bool = False) -> bool:
     """Return whether the history would show the same value twice.
 
@@ -899,6 +922,7 @@ def _same_value(old: str | None, new: str, *, money: bool = False) -> bool:
     except InvalidOperation:
         return False
 
+
 def _audit_text(value: object) -> str | None:
     """Return one stored field as text for the invoice log.
 
@@ -912,6 +936,7 @@ def _audit_text(value: object) -> str | None:
     if isinstance(value, Decimal):
         return format(value, "f")
     return str(value)
+
 
 def _write_line(
     database: AppDatabase,
@@ -957,6 +982,7 @@ def _write_line(
         )
         return
     database.invoice_line_items.update_one({"_id": current["_id"]}, {"$set": stored})
+
 
 def currency_groups(amounts: list[tuple[str, Decimal]]) -> dict[str, str]:
     """Sum totals inside each currency and never across currencies.

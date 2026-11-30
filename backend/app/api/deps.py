@@ -39,12 +39,14 @@ class Principal:
     user: User
     login_session: UserSession
 
+
 def get_db() -> AppDatabase:
     """Return the MongoDB database for this request.
 
     Writes are committed by the service. There is no SQL session to close.
     """
     return get_database()
+
 
 def require_csrf(request: Request) -> None:
     """Reject a state-changing request whose CSRF header does not match.
@@ -57,6 +59,7 @@ def require_csrf(request: Request) -> None:
     """
     if not tokens_match(request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)):
         raise CsrfRejected()
+
 
 def require_user(
     request: Request,
@@ -99,6 +102,7 @@ def require_user(
     row.idle_expires_at = min(row.expires_at, idle_until)
     return Principal(user=user, login_session=row)
 
+
 def require_ready(principal: Annotated[Principal, Depends(require_user)]) -> Principal:
     """Allow invoice work only after one-time setup and any temporary password.
 
@@ -121,6 +125,7 @@ def require_ready(principal: Annotated[Principal, Depends(require_user)]) -> Pri
         raise PasswordChangeRequired()
     return principal
 
+
 def require_admin(principal: Annotated[Principal, Depends(require_user)]) -> Principal:
     """Allow an active administrator who is not holding a temporary password.
 
@@ -141,6 +146,7 @@ def require_admin(principal: Annotated[Principal, Depends(require_user)]) -> Pri
     if principal.user.role != "admin":
         raise PermissionDenied()
     return principal
+
 
 Db = Annotated[AppDatabase, Depends(get_db)]
 SignedIn = Annotated[Principal, Depends(require_user)]

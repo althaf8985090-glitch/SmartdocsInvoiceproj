@@ -33,6 +33,7 @@ from app.services.invoices.workflow import delete_invoice
 
 router = APIRouter(prefix="/invoices", tags=["invoices"])
 
+
 @router.post("", status_code=202, response_model=InvoiceAccepted)
 def upload_invoice(
     db: Db,
@@ -63,6 +64,7 @@ def upload_invoice(
         job_status="queued",
         sha256=stored.sha256,
     )
+
 
 @router.get("", response_model=InvoiceListResponse)
 def list_visible_invoices(
@@ -103,6 +105,7 @@ def list_visible_invoices(
         total=page.total,
     )
 
+
 @router.get("/{invoice_id}/history")
 def read_history(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, object]:
     """Return the stored history for one visible invoice.
@@ -117,6 +120,7 @@ def read_history(invoice_id: UUID, db: Db, principal: Ready) -> dict[str, object
     """
     return invoice_history(db, principal.user, invoice_id)
 
+
 @router.get("/{invoice_id}", response_model=InvoicePublic)
 def read_invoice(invoice_id: UUID, db: Db, principal: Ready) -> InvoicePublic:
     """Return one invoice the caller is allowed to see.
@@ -130,6 +134,7 @@ def read_invoice(invoice_id: UUID, db: Db, principal: Ready) -> InvoicePublic:
         The public invoice. Another clerk's invoice is not found.
     """
     return InvoicePublic.model_validate(get_invoice(db, principal.user, invoice_id))
+
 
 @router.delete("/{invoice_id}", status_code=204)
 def remove_invoice(
@@ -153,6 +158,7 @@ def remove_invoice(
     """
     delete_invoice(db, settings, principal.user, invoice_id)
     return Response(status_code=204)
+
 
 @router.get("/{invoice_id}/document")
 def download_original(
@@ -179,6 +185,7 @@ def download_original(
         },
     )
 
+
 @router.get("/{invoice_id}/pages/{page_number}")
 def read_invoice_page(
     invoice_id: UUID,
@@ -204,6 +211,7 @@ def read_invoice_page(
     )
     return Response(content=content, media_type=media_type)
 
+
 @router.get("/{invoice_id}/processing", response_model=ProcessingStatusResponse)
 def read_processing(invoice_id: UUID, db: Db, principal: Ready) -> ProcessingStatusResponse:
     """Return the extraction status for an invoice the caller may see.
@@ -219,6 +227,7 @@ def read_processing(invoice_id: UUID, db: Db, principal: Ready) -> ProcessingSta
     return ProcessingStatusResponse.model_validate(
         processing_status(db, principal.user, invoice_id)
     )
+
 
 @router.post("/{invoice_id}/processing/retry", response_model=ProcessingStatusResponse)
 def retry_processing(

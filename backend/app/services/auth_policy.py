@@ -25,6 +25,7 @@ _SECRET_FIELDS = frozenset(
 )
 _MAX_AUDIT_TEXT = 2000
 
+
 def normalise_email(value: str) -> str:
     """Return a stored form of an email address.
 
@@ -43,6 +44,7 @@ def normalise_email(value: str) -> str:
         raise ValueError("email is not usable")
     return email
 
+
 def login_failure_entity_id(email: str) -> UUID:
     """Return a stable id for a failed sign-in that has no user row.
 
@@ -53,6 +55,7 @@ def login_failure_entity_id(email: str) -> UUID:
         A UUID derived from the email, used only as audit_logs.entity_id.
     """
     return uuid5(LOGIN_NAMESPACE, email)
+
 
 def login_is_locked(
     failure_times: Sequence[datetime],
@@ -78,6 +81,7 @@ def login_is_locked(
     threshold = now - window
     recent = sum(1 for stamp in failure_times if stamp >= threshold)
     return recent >= limit
+
 
 def session_rejection_reason(
     *,
@@ -112,6 +116,7 @@ def session_rejection_reason(
         return "idle"
     return None
 
+
 def removes_last_active_admin(
     *,
     target_is_active_admin: bool,
@@ -134,6 +139,7 @@ def removes_last_active_admin(
     if not target_is_active_admin or will_be_active_admin:
         return False
     return active_admin_count <= 1
+
 
 def reject_secret_audit(
     *,

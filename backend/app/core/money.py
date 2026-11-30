@@ -34,6 +34,7 @@ MONEY_FIELDS = (
     ("suppliers", "approval_threshold"),
 )
 
+
 def money_to_bson(amount: Decimal) -> Decimal128:
     """Convert a Decimal to Decimal128.
 
@@ -49,6 +50,7 @@ def money_to_bson(amount: Decimal) -> Decimal128:
     if not isinstance(amount, Decimal):
         raise TypeError("Money must be decimal.Decimal.")
     return Decimal128(amount)
+
 
 def money_from_bson(amount: Decimal128) -> Decimal:
     """Convert a stored Decimal128 back to Decimal.

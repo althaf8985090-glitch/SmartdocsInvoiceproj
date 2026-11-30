@@ -21,6 +21,7 @@ from app.services.errors import AppError
 logger = logging.getLogger(__name__)
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 
+
 def create_app() -> FastAPI:
     """Build the HTTP application.
 
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.exception_handler(Exception)(unhandled_error)
     return app
 
+
 async def request_context(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
@@ -75,6 +77,7 @@ async def request_context(
     response.headers["Cache-Control"] = "no-store"
     return response
 
+
 async def app_error(request: Request, exc: AppError) -> JSONResponse:
     """Return a stable error body for a known authentication or account failure.
 
@@ -90,6 +93,7 @@ async def app_error(request: Request, exc: AppError) -> JSONResponse:
         content={"error": {"code": exc.code, "message": exc.message}},
         headers={"X-Request-ID": request_id_var.get("")},
     )
+
 
 async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
     """Return a generic failure and keep the traceback in the server log.
@@ -110,5 +114,6 @@ async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
         },
         headers={"X-Request-ID": request_id_var.get("")},
     )
+
 
 app = create_app()

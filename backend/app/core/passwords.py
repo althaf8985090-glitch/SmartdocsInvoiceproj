@@ -42,6 +42,7 @@ _PLACEHOLDERS = frozenset(
 
 _hasher = PasswordHasher(type=Type.ID)
 
+
 class PasswordPolicyError(ValueError):
     """Raised when a password must not be stored.
 
@@ -62,6 +63,7 @@ class PasswordPolicyError(ValueError):
         super().__init__(message)
         self.public_message = public_message
 
+
 def compact_password(password: str) -> str:
     """Return the lowercase alphanumeric characters of a password.
 
@@ -72,6 +74,7 @@ def compact_password(password: str) -> str:
         Letters and digits only, lower-cased. Used for placeholder checks.
     """
     return "".join(character for character in password.casefold() if character.isalnum())
+
 
 def validate_password(password: str, *, field_name: str = "password") -> None:
     """Reject a password that misses a stated rule.
@@ -115,6 +118,7 @@ def validate_password(password: str, *, field_name: str = "password") -> None:
             public_message=public_message,
         )
 
+
 def hash_password(password: str) -> str:
     """Hash a password after it passes the policy.
 
@@ -126,6 +130,7 @@ def hash_password(password: str) -> str:
     """
     validate_password(password)
     return _hasher.hash(password)
+
 
 def verify_password(password: str, password_hash: str) -> bool:
     """Return whether a password matches a stored Argon2id hash.
@@ -147,6 +152,7 @@ def verify_password(password: str, password_hash: str) -> bool:
     except (VerificationError, VerifyMismatchError):
         return False
 
+
 def rehash_password(password: str) -> str:
     """Hash a password that has already been verified.
 
@@ -161,6 +167,7 @@ def rehash_password(password: str) -> str:
     """
     return _hasher.hash(password)
 
+
 def password_needs_rehash(password_hash: str) -> bool:
     """Return whether a stored hash should be rewritten after a successful login.
 
@@ -174,6 +181,7 @@ def password_needs_rehash(password_hash: str) -> bool:
         return _hasher.check_needs_rehash(password_hash)
     except VerificationError:
         return False
+
 
 def generate_temporary_password() -> str:
     """Return a random password that passes the policy.
@@ -195,6 +203,7 @@ def generate_temporary_password() -> str:
         public_message="A temporary password could not be generated.",
     )
 
+
 def hasher_meets_minimum() -> bool:
     """Return whether the process hasher meets the OWASP Argon2id floor.
 
@@ -207,6 +216,7 @@ def hasher_meets_minimum() -> bool:
         and _hasher.parallelism >= 1
         and _hasher.type is Type.ID
     )
+
 
 def load_seed_passwords(environment: Mapping[str, str] | None = None) -> tuple[str, str]:
     """Read and check the two passwords required by the seed script.

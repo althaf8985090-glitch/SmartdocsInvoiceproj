@@ -35,6 +35,7 @@ _SETTINGS: dict[str, object] = {
     "max_page_count": 20,
 }
 
+
 def seed_reference_data(admin_password: str, demo_password: str) -> None:
     """Insert sample users, suppliers, purchase orders and settings.
 
@@ -128,6 +129,7 @@ def seed_reference_data(admin_password: str, demo_password: str) -> None:
             upsert=True,
         )
 
+
 def _ensure_user(
     database: object,
     *,
@@ -162,6 +164,7 @@ def _ensure_user(
     database.users.insert_one(user_document(user))  # type: ignore[attr-defined]
     print(f"Created synthetic account: {email} ({role})")
     return user.id
+
 
 def _ensure_supplier(
     database: object,
@@ -220,6 +223,7 @@ def _ensure_supplier(
             )
     return supplier_id
 
+
 def _ensure_purchase_order(
     database: object,
     *,
@@ -248,6 +252,7 @@ def _ensure_purchase_order(
         }
     )
 
+
 def main() -> None:
     """Validate passwords, then write the synthetic reference data."""
     try:
@@ -261,6 +266,7 @@ def main() -> None:
         print("Could not connect to MongoDB. Check MONGODB_URI.", file=sys.stderr)
         raise SystemExit(1) from None
     print("Seed completed. Passwords were not written to a file.")
+
 
 if __name__ == "__main__":
     main()

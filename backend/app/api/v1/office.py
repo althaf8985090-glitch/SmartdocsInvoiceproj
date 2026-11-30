@@ -37,11 +37,13 @@ _SETTING_KEYS = {
 }
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
+
 class SettingUpdate(BaseModel):
     """One configurable threshold. Safeguard names are rejected."""
 
     key: str
     value: object
+
 
 class SupplierBody(BaseModel):
     """A supplier an administrator can register."""
@@ -57,10 +59,12 @@ class SupplierBody(BaseModel):
     approval_threshold: str
     threshold_currency: str
 
+
 class SupplierUpdate(SupplierBody):
     """Editable supplier fields. A supplier is deactivated, not deleted."""
 
     is_active: bool = True
+
 
 @router.get("/dashboard")
 def dashboard(db: Db, principal: Ready) -> dict[str, object]:
@@ -88,6 +92,7 @@ def dashboard(db: Db, principal: Ready) -> dict[str, object]:
             amounts.append((currency, money_from_bson(total)))
     return {"counts": counts, "totals_by_currency": currency_groups(amounts)}
 
+
 @router.get("/admin/settings")
 def read_settings(db: Db, principal: Admin) -> dict[str, object]:
     """Return the configurable settings.
@@ -102,6 +107,7 @@ def read_settings(db: Db, principal: Admin) -> dict[str, object]:
     del principal
     rows = db.system_settings.find({"_id": {"$in": list(_SETTING_KEYS)}})
     return {"items": [{"key": str(row["_id"]), "value": row.get("value")} for row in rows]}
+
 
 @router.patch("/admin/settings")
 def update_setting(body: SettingUpdate, db: Db, principal: Admin, _: Csrf) -> dict[str, str]:
@@ -135,6 +141,7 @@ def update_setting(body: SettingUpdate, db: Db, principal: Admin, _: Csrf) -> di
     )
     return {"key": body.key}
 
+
 @router.get("/admin/audit")
 def read_audit(
     db: Db,
@@ -164,9 +171,8 @@ def read_audit(
         bytes are not included.
     """
     del principal
-    return organisation_feed(
-        db, limit=limit, offset=offset, group=group or "", at=at, until=until
-    )
+    return organisation_feed(db, limit=limit, offset=offset, group=group or "", at=at, until=until)
+
 
 @router.get("/admin/suppliers")
 def read_suppliers(db: Db, principal: Admin) -> dict[str, object]:
@@ -181,6 +187,7 @@ def read_suppliers(db: Db, principal: Admin) -> dict[str, object]:
     """
     del principal
     return {"items": list_suppliers(db)}
+
 
 @router.post("/admin/suppliers")
 def create_supplier(body: SupplierBody, db: Db, principal: Admin, _: Csrf) -> dict[str, str]:
@@ -210,6 +217,7 @@ def create_supplier(body: SupplierBody, db: Db, principal: Admin, _: Csrf) -> di
         threshold_currency=body.threshold_currency,
     )
     return {"id": supplier_id}
+
 
 @router.patch("/admin/suppliers/{supplier_id}")
 def edit_supplier(
@@ -249,6 +257,7 @@ def edit_supplier(
     )
     return {"id": str(supplier_id)}
 
+
 @router.post("/admin/suppliers/{supplier_id}/deactivate")
 def deactivate_supplier(supplier_id: UUID, db: Db, principal: Admin, _: Csrf) -> dict[str, str]:
     """Deactivate a supplier instead of deleting a referenced record.
@@ -272,6 +281,7 @@ def deactivate_supplier(supplier_id: UUID, db: Db, principal: Admin, _: Csrf) ->
         action="supplier.deactivated",
     )
     return {"id": str(supplier_id)}
+
 
 @router.get("/admin/reports/invoices.csv")
 def export_invoices(db: Db, principal: Admin) -> Response:
@@ -315,6 +325,7 @@ def export_invoices(db: Db, principal: Admin) -> Response:
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="invoices.csv"'},
     )
+
 
 def _safe(value: str) -> str:
     """Prefix a spreadsheet formula so the cell is stored as text."""

@@ -1,4 +1,10 @@
-import { useState, type Dispatch, type FormEvent, type ReactElement, type SetStateAction } from "react";
+import {
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type ReactElement,
+  type SetStateAction,
+} from "react";
 
 import { correctInvoice, type LineSummary, type ReviewLine, type ReviewLineCell } from "../api";
 
@@ -127,7 +133,13 @@ export function LineItemsTable({
                       />
                     </td>
                     <td>
-                      <Cell line={line} name="hsn" editing={editing} draft={draft} onDraft={setDraft} />
+                      <Cell
+                        line={line}
+                        name="hsn"
+                        editing={editing}
+                        draft={draft}
+                        onDraft={setDraft}
+                      />
                     </td>
                     <td>
                       <Cell

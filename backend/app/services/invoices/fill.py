@@ -110,6 +110,7 @@ _TENS = (
     "ninety",
 )
 
+
 def resolve_clerk_actions(
     row: dict[str, object],
     lines: list[dict[str, object]],
@@ -174,6 +175,7 @@ def resolve_clerk_actions(
     _calculate(row, lines, resolved)
     return resolved, labels, sorted(absences)
 
+
 def _accept_absence(name: str, token: str) -> None:
     """Refuse an absence token on a field that does not offer it."""
     if token == LEAVE_BLANK and name in _LEAVE_BLANK:
@@ -187,6 +189,7 @@ def _accept_absence(name: str, token: str) -> None:
         return
     raise TransitionRejected("That action is not available for this field.")
 
+
 def _absence_label(token: str) -> str:
     """Return the audit sentence for one confirmed absence."""
     if token == LEAVE_BLANK:
@@ -194,6 +197,7 @@ def _absence_label(token: str) -> str:
     if token == UNREGISTERED:
         return "Unregistered"
     return "Not applicable"
+
 
 def _absence_key(name: str) -> str:
     """Return the key the rules use for one correction field."""
@@ -205,12 +209,14 @@ def _absence_key(name: str) -> str:
     number, suffix = parsed
     return f"line_{number}_{suffix}"
 
+
 def _is_discount(name: str) -> bool:
     """Return whether the field is a header or line discount."""
     if name == "discount_amount":
         return True
     parsed = _line_parts(name)
     return parsed is not None and parsed[1] == "discount"
+
 
 def _calculate(
     row: dict[str, object], lines: list[dict[str, object]], fields: dict[str, str]
@@ -259,6 +265,7 @@ def _calculate(
     if pending:
         raise TransitionRejected("That action is not available for this field.")
 
+
 def _line_taxable(lines: list[dict[str, object]], fields: dict[str, str], number: int) -> Decimal:
     """Return quantity times rate, minus discount."""
     quantity = _line_decimal(lines, fields, number, "quantity")
@@ -267,6 +274,7 @@ def _line_taxable(lines: list[dict[str, object]], fields: dict[str, str], number
     if quantity is None or rate is None:
         raise TransitionRejected("Enter the quantity and the rate before calculating.")
     return _paise(quantity * rate - discount)
+
 
 def _line_gst(
     row: dict[str, object],
@@ -294,6 +302,7 @@ def _line_gst(
         return half, tax - half, Decimal("0.00"), tax, True
     return Decimal("0.00"), Decimal("0.00"), tax, tax, True
 
+
 def _line_total(lines: list[dict[str, object]], fields: dict[str, str], number: int) -> Decimal:
     """Return the taxable value plus the line GST amounts."""
     taxable = _line_decimal(lines, fields, number, "taxable")
@@ -304,6 +313,7 @@ def _line_total(lines: list[dict[str, object]], fields: dict[str, str], number: 
         split += _line_decimal(lines, fields, number, suffix) or Decimal("0")
     gst = _line_decimal(lines, fields, number, "gst") or Decimal("0")
     return _paise(taxable + (split if split else gst))
+
 
 def _header_totals(lines: list[dict[str, object]], fields: dict[str, str]) -> dict[str, Decimal]:
     """Sum the lines into the header amounts. Currencies are not mixed here."""
@@ -349,6 +359,7 @@ def _header_totals(lines: list[dict[str, object]], fields: dict[str, str]) -> di
         "tax_total": _paise(tax),
     }
 
+
 def _grand_total(row: dict[str, object], fields: dict[str, str]) -> Decimal:
     """Return taxable value plus tax plus additional charges."""
     taxable = _header_decimal(row, fields, "taxable_amount")
@@ -362,6 +373,7 @@ def _grand_total(row: dict[str, object], fields: dict[str, str]) -> Decimal:
         taxable = subtotal - discount
     return _paise(taxable + tax + charges)
 
+
 def _due_from_terms(row: dict[str, object], fields: dict[str, str]) -> str:
     """Return the invoice date plus the number of days named in the terms."""
     terms = _chosen(row, fields, "payment_terms")
@@ -374,6 +386,7 @@ def _due_from_terms(row: dict[str, object], fields: dict[str, str]) -> str:
         raise TransitionRejected("Enter the invoice date before calculating the due date.")
     return (parsed + timedelta(days=int(found.group(1)))).isoformat()
 
+
 def _words_for(row: dict[str, object], fields: dict[str, str]) -> str:
     """Return the grand total in words for its currency."""
     amount = _header_decimal(row, fields, "grand_total")
@@ -381,6 +394,7 @@ def _words_for(row: dict[str, object], fields: dict[str, str]) -> str:
         raise TransitionRejected("Enter the grand total before writing the amount in words.")
     currency = (_chosen(row, fields, "currency") or "").upper()
     return amount_in_words(amount, currency)
+
 
 def amount_in_words(amount: Decimal, currency: str) -> str:
     """Return a short words form of one money amount.
@@ -403,11 +417,13 @@ def amount_in_words(amount: Decimal, currency: str) -> str:
         sentence = f"{sentence} and {_international(minor)} {minor_name}"
     return sentence
 
+
 _CURRENCY_WORDS = {
     "GBP": ("pounds", "pence"),
     "USD": ("dollars", "cents"),
     "EUR": ("euros", "cents"),
 }
+
 
 def _indian(number: int) -> str:
     """Return an Indian grouping of a whole number."""
@@ -427,6 +443,7 @@ def _indian(number: int) -> str:
         parts.append(_under_thousand(rest))
     return " ".join(parts)
 
+
 def _international(number: int) -> str:
     """Return a thousand-grouped whole number."""
     if number < 1000:
@@ -442,6 +459,7 @@ def _international(number: int) -> str:
         parts.append(_under_thousand(rest))
     return " ".join(parts)
 
+
 def _under_thousand(number: int) -> str:
     """Return the words for a number below one thousand."""
     hundreds, rest = divmod(number, 100)
@@ -450,6 +468,7 @@ def _under_thousand(number: int) -> str:
     if hundreds:
         return f"{_BELOW_TWENTY[hundreds]} hundred"
     return _under_hundred(rest)
+
 
 def _under_hundred(number: int) -> str:
     """Return the words for a number below one hundred."""
@@ -460,6 +479,7 @@ def _under_hundred(number: int) -> str:
         return f"{_TENS[tens]}-{_BELOW_TWENTY[ones]}"
     return _TENS[tens]
 
+
 def _line_numbers(lines: list[dict[str, object]], fields: dict[str, str]) -> list[int]:
     """Return every line number already stored or named in this correction."""
     numbers = {int(str(line.get("line_number") or 0)) for line in lines}
@@ -469,6 +489,7 @@ def _line_numbers(lines: list[dict[str, object]], fields: dict[str, str]) -> lis
         if parsed is not None:
             numbers.add(parsed[0])
     return sorted(numbers)
+
 
 def _line_decimal(
     lines: list[dict[str, object]],
@@ -486,11 +507,13 @@ def _line_decimal(
             return _stored_decimal(line.get(column))
     return None
 
+
 def _header_decimal(row: dict[str, object], fields: dict[str, str], name: str) -> Decimal | None:
     """Return a header amount from the correction, then from the invoice."""
     if name in fields and fields[name].strip() and not fields[name].strip().startswith("__"):
         return _parse_decimal(fields[name])
     return _stored_decimal(row.get(name))
+
 
 def _chosen(row: dict[str, object], fields: dict[str, str], name: str) -> str | None:
     """Return a text value from the correction, then from the invoice."""
@@ -501,17 +524,20 @@ def _chosen(row: dict[str, object], fields: dict[str, str], name: str) -> str | 
         return value.strip()
     return None
 
+
 def _uk_context(row: dict[str, object], fields: dict[str, str]) -> bool:
     """Use day-first dates for INR, GBP, or a GSTIN-shaped seller number."""
     currency = (_chosen(row, fields, "currency") or "").upper()
     tax = _chosen(row, fields, "supplier_tax_number_reviewed") or ""
     return currency in {"GBP", "INR"} or tax.startswith("GB") or len(tax) == 15
 
+
 def _field_name(number: int, suffix: str) -> str:
     """Return the correction key the review screen uses for one line part."""
     if number == 1:
         return f"line_{suffix}"
     return f"line_{number}_{suffix}"
+
 
 def _line_parts(name: str) -> tuple[int, str] | None:
     """Return the line number and suffix for a correction key, or None."""
@@ -528,6 +554,7 @@ def _line_parts(name: str) -> tuple[int, str] | None:
         return None
     return number, rest
 
+
 def _parse_decimal(value: str) -> Decimal:
     """Read a decimal string. A token or a word is refused."""
     try:
@@ -535,6 +562,7 @@ def _parse_decimal(value: str) -> Decimal:
     except Exception as exc:
         raise TransitionRejected("Enter the amount as a decimal number.") from exc
     return amount
+
 
 def _stored_decimal(value: object) -> Decimal | None:
     """Read a stored money value without using a binary float."""
@@ -548,9 +576,11 @@ def _stored_decimal(value: object) -> Decimal | None:
         return Decimal(value)
     return None
 
+
 def _paise(amount: Decimal) -> Decimal:
     """Round a calculated amount to the minor unit."""
     return amount.quantize(_MONEY, rounding=ROUND_HALF_UP)
+
 
 def _money(amount: Decimal) -> str:
     """Return a calculated amount as a decimal string."""

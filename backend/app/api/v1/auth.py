@@ -26,6 +26,7 @@ from app.services.accounts import (
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+
 @router.get("/csrf", response_model=CsrfResponse)
 def issue_csrf(response: Response, settings: CurrentSettings) -> CsrfResponse:
     """Issue a CSRF token for the sign-in request that follows.
@@ -40,6 +41,7 @@ def issue_csrf(response: Response, settings: CurrentSettings) -> CsrfResponse:
     token = new_token()
     write_csrf_cookie(response, settings, token)
     return CsrfResponse(csrf_token=token)
+
 
 @router.post("/login", response_model=LoginResponse)
 def login(
@@ -82,6 +84,7 @@ def login(
     )
     return LoginResponse(user=UserPublic.model_validate(issued.user), csrf_token=csrf_token)
 
+
 @router.post("/logout")
 def logout(
     response: Response, db: Db, settings: CurrentSettings, principal: SignedIn, _: Csrf
@@ -102,6 +105,7 @@ def logout(
     clear_auth_cookies(response, settings)
     return {"status": "signed_out"}
 
+
 @router.get("/me", response_model=UserPublic)
 def me(principal: SignedIn) -> UserPublic:
     """Return the signed-in account.
@@ -113,6 +117,7 @@ def me(principal: SignedIn) -> UserPublic:
         Public account fields. The password hash is not included.
     """
     return UserPublic.model_validate(principal.user)
+
 
 @router.post("/password", response_model=UserPublic)
 def password(
@@ -143,6 +148,7 @@ def password(
     )
     return UserPublic.model_validate(principal.user)
 
+
 @router.patch("/profile", response_model=UserPublic)
 def profile(
     body: ProfileUpdateRequest,
@@ -171,6 +177,7 @@ def profile(
         date_of_birth=body.date_of_birth,
     )
     return UserPublic.model_validate(account)
+
 
 @router.post("/setup", response_model=UserPublic)
 def setup(

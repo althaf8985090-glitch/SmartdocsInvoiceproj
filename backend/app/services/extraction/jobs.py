@@ -68,6 +68,7 @@ class ProcessingStatus:
     currency: str | None
     grand_total: str | None
 
+
 def process_next_job(
     database: AppDatabase,
     settings: Settings,
@@ -137,6 +138,7 @@ def process_next_job(
     _succeed(database, job, invoice_id, selected.name, selected.model_identifier, result)
     return True
 
+
 def recover_stuck_jobs(database: AppDatabase, settings: Settings) -> int:
     """Fail jobs whose lock is older than the configured limit.
 
@@ -152,6 +154,7 @@ def recover_stuck_jobs(database: AppDatabase, settings: Settings) -> int:
     for job in stuck:
         _fail(database, job, UUID(str(job["invoice_id"])), "job_lock_expired", True)
     return len(stuck)
+
 
 def processing_status(
     database: AppDatabase,
@@ -211,6 +214,7 @@ def processing_status(
         grand_total=_money_text(row.get("grand_total")),
     )
 
+
 def requeue_invoice(database: AppDatabase, user: User, invoice_id: UUID) -> ProcessingStatus:
     """Queue another extraction when the person is allowed to retry.
 
@@ -267,6 +271,7 @@ def requeue_invoice(database: AppDatabase, user: User, invoice_id: UUID) -> Proc
     )
     return processing_status(database, user, invoice_id)
 
+
 def reuse_same_file(database: AppDatabase, invoice_id: UUID) -> bool:
     """Copy a stored extraction of the same file onto this invoice.
 
@@ -303,6 +308,7 @@ def reuse_same_file(database: AppDatabase, invoice_id: UUID) -> bool:
         reused=True,
     )
     return True
+
 
 def _succeed(
     database: AppDatabase,
@@ -450,6 +456,7 @@ def _succeed(
         )
         write_validation(database, invoice_id)
 
+
 def _fail(
     database: AppDatabase,
     job: dict[str, object],
@@ -495,6 +502,7 @@ def _fail(
         invoice_id=invoice_id,
     )
 
+
 def _same_file_extraction(
     database: AppDatabase, invoice_id: UUID
 ) -> tuple[StructuredExtractionResult, str, str] | None:
@@ -535,6 +543,7 @@ def _same_file_extraction(
         return None
     return result, best[2], best[3]
 
+
 def _line_columns_present(payload: dict[str, object]) -> bool:
     """Return whether a stored line read kept a tax column.
 
@@ -553,6 +562,7 @@ def _line_columns_present(payload: dict[str, object]) -> bool:
             return True
     return False
 
+
 def _extraction_has_values(payload: dict[str, object]) -> bool:
     """Return whether a stored extraction has a supplier, number, total, or line."""
     if payload.get("supplier_name") or payload.get("invoice_number_raw"):
@@ -561,6 +571,7 @@ def _extraction_has_values(payload: dict[str, object]) -> bool:
         return True
     lines = payload.get("lines")
     return isinstance(lines, list) and len(lines) > 0
+
 
 def _current_succeeded(database: AppDatabase, invoice_id: UUID) -> bool:
     """Return whether this invoice already has a current successful extraction."""
@@ -572,6 +583,7 @@ def _current_succeeded(database: AppDatabase, invoice_id: UUID) -> bool:
         is not None
     )
 
+
 def _invoice_exists(database: AppDatabase, invoice_id: UUID) -> bool:
     """Return whether the invoice row is still stored.
 
@@ -579,6 +591,7 @@ def _invoice_exists(database: AppDatabase, invoice_id: UUID) -> bool:
     write a new extraction for an invoice that has gone.
     """
     return database.invoices.find_one({"_id": str(invoice_id)}, {"_id": 1}) is not None
+
 
 def _read_invoice_file(
     database: AppDatabase, settings: Settings, invoice_id: UUID
@@ -594,11 +607,13 @@ def _read_invoice_file(
         raise ExtractionFailure("document_missing", retryable=True) from exc
     return data, str(document["mime_type"])
 
+
 def _bson_amount(value: str | None) -> Decimal128 | None:
     """Convert an extracted decimal string to Decimal128."""
     if value is None:
         return None
     return money_to_bson(Decimal(value))
+
 
 def _money_text(value: object) -> str | None:
     """Return a stored total as a decimal string."""
@@ -606,15 +621,18 @@ def _money_text(value: object) -> str | None:
         return format(money_from_bson(value), "f")
     return None
 
+
 def _optional_text(value: object) -> str | None:
     """Return a stored string, or None when the field is empty."""
     if value is None:
         return None
     return str(value)
 
+
 def _worker_id() -> str:
     """Identify the process that holds a job lock."""
     return f"{socket.gethostname()}:{os.getpid()}"
+
 
 class RetryRejected(ExtractionFailure):
     """A person asked to queue an invoice that cannot be extracted again."""

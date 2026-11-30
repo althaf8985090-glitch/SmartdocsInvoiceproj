@@ -36,6 +36,7 @@ class User:
             f"is_active={self.is_active!r})"
         )
 
+
 @dataclass
 class UserSession:
     """A server-side login.
@@ -52,6 +53,7 @@ class UserSession:
     revoked_at: datetime | None = None
     created_at: datetime | None = None
 
+
 @dataclass
 class LoginAttempt:
     """One sign-in try, used to slow password guessing."""
@@ -61,6 +63,7 @@ class LoginAttempt:
     source_hash: str
     succeeded: bool
     attempted_at: datetime
+
 
 def user_document(user: User) -> dict[str, object]:
     """Return the MongoDB document for an employee.
@@ -86,6 +89,7 @@ def user_document(user: User) -> dict[str, object]:
         "created_at": user.created_at,
         "updated_at": user.updated_at,
     }
+
 
 def user_from_document(document: dict[str, object]) -> User:
     """Build an employee from a stored document.
@@ -115,6 +119,7 @@ def user_from_document(document: dict[str, object]) -> User:
         updated_at=document.get("updated_at"),  # type: ignore[arg-type]
     )
 
+
 def session_document(row: UserSession) -> dict[str, object]:
     """Return the MongoDB document for a session.
 
@@ -133,6 +138,7 @@ def session_document(row: UserSession) -> dict[str, object]:
         "revoked_at": row.revoked_at,
         "created_at": row.created_at,
     }
+
 
 def session_from_document(document: dict[str, object]) -> UserSession:
     """Build a session from a stored document.

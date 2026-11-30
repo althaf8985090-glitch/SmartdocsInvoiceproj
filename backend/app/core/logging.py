@@ -21,6 +21,7 @@ class RequestIdFilter(logging.Filter):
         record.request_id = request_id_var.get("")
         return True
 
+
 class JsonFormatter(logging.Formatter):
     """Format log records as one JSON object per line."""
 
@@ -38,6 +39,7 @@ class JsonFormatter(logging.Formatter):
         if record.exc_info and record.exc_info[0] is not None:
             payload["error_type"] = record.exc_info[0].__name__
         return json.dumps(payload, default=str)
+
 
 def configure_logging(level_name: str) -> None:
     """Configure the root logger once for this process.

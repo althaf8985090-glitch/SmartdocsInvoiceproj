@@ -21,6 +21,7 @@ from pymongo.collection import Collection
 PASSWORD = "Correct-Horse-4"
 PIN = "9980"
 
+
 def test_invoice_sentence_names_the_viewer() -> None:
     """A person reading their own upload is addressed directly."""
     assert (
@@ -31,6 +32,7 @@ def test_invoice_sentence_names_the_viewer() -> None:
         invoice_sentence("invoice.approved", "Ada", viewer_is_actor=False)
         == "Ada approved this invoice."
     )
+
 
 def test_staff_pin_gates_deletion(client: TestClient, mongo_database) -> None:
     """A wrong pin does nothing, and a correct pin removes an unused account."""
@@ -68,6 +70,7 @@ def test_staff_pin_gates_deletion(client: TestClient, mongo_database) -> None:
     assert PIN not in stored
     assert _login(client, clerk_email, PASSWORD).status_code == 401
 
+
 def test_uploaded_history_blocks_deletion(client: TestClient, mongo_database) -> None:
     """An account that uploaded an invoice is disabled by policy, not deleted."""
     admin_email = _email()
@@ -85,6 +88,7 @@ def test_uploaded_history_blocks_deletion(client: TestClient, mongo_database) ->
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "staff_delete_rejected"
     assert mongo_database.users.find_one({"_id": str(clerk_id)}) is not None
+
 
 def test_last_admin_cannot_be_deleted(client: TestClient, mongo_database) -> None:
     """Deleting the only active administrator is refused."""
@@ -105,6 +109,7 @@ def test_last_admin_cannot_be_deleted(client: TestClient, mongo_database) -> Non
     )
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "last_admin"
+
 
 def test_profile_supplier_and_invoice_history(client: TestClient, mongo_database) -> None:
     """Profile edits, supplier edits, and invoice sentences stay in scope."""
@@ -204,6 +209,7 @@ def test_profile_supplier_and_invoice_history(client: TestClient, mongo_database
     waiting = client.get("/api/v1/invoices?scope=pending_approval&limit=100")
     assert str(invoice_id) not in {item["id"] for item in waiting.json()["items"]}
 
+
 def test_customers_follow_suppliers_and_clerks_can_request_one(
     client: TestClient, mongo_database
 ) -> None:
@@ -249,6 +255,7 @@ def test_customers_follow_suppliers_and_clerks_can_request_one(
         assert requested.status_code == 200
     requests = client.get("/api/v1/admin/supplier-requests").json()["items"]
     assert requests[0]["registered_name"] == "New Paper Co"
+
 
 def test_accepting_a_supplier_request_creates_the_supplier(
     client: TestClient, mongo_database
@@ -314,8 +321,10 @@ def test_accepting_a_supplier_request_creates_the_supplier(
     )
     assert again.status_code == 404
 
+
 def _email() -> str:
     return f"user-{uuid4()}@northwind.example"
+
 
 def _insert_user(database: object, *, email: str, role: str, full_name: str) -> object:
     user = User(
@@ -332,6 +341,7 @@ def _insert_user(database: object, *, email: str, role: str, full_name: str) -> 
     users: Collection = database.users  # type: ignore[attr-defined]
     users.insert_one(user_document(user))
     return user.id
+
 
 def _insert_invoice(database: object, uploader_id: object, *, workflow_status: str) -> object:
     invoice_id = uuid7()
@@ -363,6 +373,7 @@ def _insert_invoice(database: object, uploader_id: object, *, workflow_status: s
         }
     )
     return invoice_id
+
 
 def _login(client: TestClient, email: str, password: str):
     issued = client.get("/api/v1/auth/csrf")

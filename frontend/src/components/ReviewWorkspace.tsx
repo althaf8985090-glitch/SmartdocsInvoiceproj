@@ -264,7 +264,9 @@ export function ReviewWorkspace({
           ) : null}
           {tab === "history" ? <HistoryPane invoiceId={invoiceId} /> : null}
           {message ? (
-            <p className={saved ? "review-banner review-ok" : "review-banner review-bad"}>{message}</p>
+            <p className={saved ? "review-banner review-ok" : "review-banner review-bad"}>
+              {message}
+            </p>
           ) : null}
         </section>
       </div>
@@ -810,9 +812,7 @@ function ApprovalLimit({
 }
 
 /** Header total: subtotal minus discount, plus GST and additional charges. */
-function grandHeaderNote(
-  byName: Map<string, ReviewField>,
-): { sum: string; shown: string } | null {
+function grandHeaderNote(byName: Map<string, ReviewField>): { sum: string; shown: string } | null {
   const subtotal = moneyUnits(byName.get("subtotal")?.value ?? null);
   if (subtotal === null) {
     return null;

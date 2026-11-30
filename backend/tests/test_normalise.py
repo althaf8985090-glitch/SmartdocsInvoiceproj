@@ -11,6 +11,7 @@ def test_supplier_normalisation_keeps_legal_suffix() -> None:
     )
     assert normalise_supplier_name("Meridian & Co.") == "meridian and co"
 
+
 def test_invoice_number_normalisation_keeps_hyphens_and_zeros() -> None:
     assert normalise_invoice_number("  inv-001 ") == "INV-001"
     assert normalise_invoice_number("INV  100") == "INV 100"

@@ -13,6 +13,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ALLOWED_ENVIRONMENTS = frozenset({"development", "test", "demo", "production"})
 
+
 def _env_files() -> tuple[str, ...]:
     """Return .env files that exist, without failing when none are present.
 
@@ -32,6 +33,7 @@ def _env_files() -> tuple[str, ...]:
             if text not in seen:
                 seen.append(text)
     return tuple(seen)
+
 
 class Settings(BaseSettings):
     """Runtime settings for the API and the worker.
@@ -125,6 +127,7 @@ class Settings(BaseSettings):
     def storage_path_is_synced(self) -> bool:
         """Return whether document storage sits inside a OneDrive directory."""
         return "onedrive" in str(self.storage_path).casefold()
+
 
 @lru_cache
 def get_settings() -> Settings:

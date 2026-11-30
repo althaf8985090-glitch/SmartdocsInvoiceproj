@@ -74,6 +74,7 @@ def register_customer(
         raise CustomerRejected("A customer with that name is already registered.") from exc
     return str(customer_id)
 
+
 def list_customers(database: AppDatabase) -> list[dict[str, object]]:
     """Return every customer for the administrator screen.
 
@@ -86,6 +87,7 @@ def list_customers(database: AppDatabase) -> list[dict[str, object]]:
     rows = database.customers.find().sort("registered_name", 1)
     return [_row(row) for row in rows]
 
+
 def list_active_customers(database: AppDatabase) -> list[dict[str, object]]:
     """Return active customers a clerk can copy onto an invoice.
 
@@ -97,6 +99,7 @@ def list_active_customers(database: AppDatabase) -> list[dict[str, object]]:
     """
     rows = database.customers.find({"is_active": True}).sort("registered_name", 1)
     return [_row(row) for row in rows]
+
 
 def update_customer(
     database: AppDatabase,
@@ -173,6 +176,7 @@ def update_customer(
     except DuplicateKeyError as exc:
         raise CustomerRejected("A customer with that name is already registered.") from exc
 
+
 def _row(row: dict[str, object]) -> dict[str, object]:
     """Return one customer for the API."""
     return {
@@ -185,11 +189,13 @@ def _row(row: dict[str, object]) -> dict[str, object]:
         "is_active": bool(row.get("is_active", True)),
     }
 
+
 def _text(value: object) -> str | None:
     """Return a stored customer value as text."""
     if value is None:
         return None
     return str(value)
+
 
 def _checked(registered_name: str, tax_registration_number: str | None) -> tuple[str, str | None]:
     """Return a trimmed name and GSTIN.

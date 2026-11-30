@@ -17,6 +17,7 @@ from pymongo.collection import Collection
 PASSWORD = "Correct-Horse-4"
 REPLACEMENT = "Correct-Horse-5"
 
+
 def test_lockout_stops_recording_after_five_failures(client: TestClient, mongo_database) -> None:
     email = _email()
     _insert_user(mongo_database, email=email, role="clerk")
@@ -31,6 +32,7 @@ def test_lockout_stops_recording_after_five_failures(client: TestClient, mongo_d
     correct = _login(client, email, PASSWORD)
     assert correct.status_code == 401
     assert "password_hash" not in correct.text
+
 
 def test_deactivated_session_is_rejected(client: TestClient, mongo_database) -> None:
     admin_email = _email()
@@ -50,6 +52,7 @@ def test_deactivated_session_is_rejected(client: TestClient, mongo_database) -> 
         assert response.status_code == 200
         assert clerk_client.get("/api/v1/auth/me").status_code == 401
 
+
 def test_clerk_is_denied_on_an_admin_route(client: TestClient, mongo_database) -> None:
     email = _email()
     _insert_user(mongo_database, email=email, role="clerk")
@@ -62,6 +65,7 @@ def test_clerk_is_denied_on_an_admin_route(client: TestClient, mongo_database) -
     )
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "permission_denied"
+
 
 def test_client_role_field_does_not_change_the_account(client: TestClient, mongo_database) -> None:
     email = _email()
@@ -81,6 +85,7 @@ def test_client_role_field_does_not_change_the_account(client: TestClient, mongo
     assert changed.status_code == 200
     assert changed.json()["role"] == "clerk"
     assert client.get("/api/v1/auth/me").json()["role"] == "clerk"
+
 
 def test_last_active_admin_cannot_be_deactivated(client: TestClient, mongo_database) -> None:
     existing = [
@@ -111,6 +116,7 @@ def test_last_active_admin_cannot_be_deactivated(client: TestClient, mongo_datab
                 {"$set": {"is_active": True}},
             )
 
+
 def test_password_reset_is_shown_once_and_omitted_from_audit(
     client: TestClient, mongo_database
 ) -> None:
@@ -138,6 +144,7 @@ def test_password_reset_is_shown_once_and_omitted_from_audit(
     row = audit_from_document(document)
     stored = " ".join(value or "" for value in (row.old_value, row.new_value, row.reason))
     assert temporary not in stored
+
 
 def test_generated_account_is_set_up_once(client: TestClient, mongo_database) -> None:
     admin_email = _email()
@@ -245,8 +252,10 @@ def test_generated_account_is_set_up_once(client: TestClient, mongo_database) ->
     assert temporary not in setup_text
     assert REPLACEMENT not in setup_text
 
+
 def _email() -> str:
     return f"user-{uuid4()}@northwind.example"
+
 
 def _insert_user(database: object, *, email: str, role: str) -> object:
     user = User(
@@ -262,6 +271,7 @@ def _insert_user(database: object, *, email: str, role: str) -> object:
     users.insert_one(user_document(user))
     return user.id
 
+
 def _login(client: TestClient, email: str, password: str, **extra: str):
     issued = client.get("/api/v1/auth/csrf")
     assert issued.status_code == 200
@@ -271,6 +281,7 @@ def _login(client: TestClient, email: str, password: str, **extra: str):
         json={"email": email, "password": password, **extra},
         headers={"X-CSRF-Token": token},
     )
+
 
 def _failure_count(database: object, email: str) -> int:
     attempts: Collection = database.login_attempts  # type: ignore[attr-defined]

@@ -39,6 +39,7 @@ class InvoicePublic(BaseModel):
     error_code: str | None = None
     can_reread: bool = False
 
+
 class InvoiceListResponse(BaseModel):
     """A server-paged list. The total counts only invoices in the caller's scope."""
 
@@ -46,6 +47,7 @@ class InvoiceListResponse(BaseModel):
     limit: int
     offset: int
     total: int
+
 
 class ProcessingStatusResponse(BaseModel):
     """Processing state. Demonstration data is labelled and is not a model result."""
@@ -64,6 +66,7 @@ class ProcessingStatusResponse(BaseModel):
     invoice_number_raw: str | None
     currency: str | None
     grand_total: str | None
+
 
 class InvoiceAccepted(BaseModel):
     """The result of a stored upload. Extraction has not started."""

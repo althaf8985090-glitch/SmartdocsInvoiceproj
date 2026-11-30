@@ -30,6 +30,7 @@ class AuditLog:
     invoice_id: UUID | None = None
     created_at: datetime | None = None
 
+
 @dataclass
 class SystemSetting:
     """One configurable business value."""
@@ -38,6 +39,7 @@ class SystemSetting:
     value: Any
     updated_by: UUID
     updated_at: datetime | None = None
+
 
 def audit_document(row: AuditLog) -> dict[str, object]:
     """Return the MongoDB document for an audit event.
@@ -63,6 +65,7 @@ def audit_document(row: AuditLog) -> dict[str, object]:
         "request_id": row.request_id,
         "created_at": row.created_at,
     }
+
 
 def audit_from_document(document: dict[str, object]) -> AuditLog:
     """Build an audit event from a stored document.

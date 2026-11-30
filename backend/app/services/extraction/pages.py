@@ -20,6 +20,7 @@ from app.services.errors import UnreadableDocument
 
 _TEXT_MINIMUM = 20
 
+
 @dataclass(frozen=True)
 class PageContent:
     """Text from one page and where it came from.
@@ -34,6 +35,7 @@ class PageContent:
     text: str
     source: str
 
+
 def usable_embedded_text(text: str) -> bool:
     """Return whether a page has enough real characters to skip OCR.
 
@@ -44,6 +46,7 @@ def usable_embedded_text(text: str) -> bool:
         True when the page contains at least 20 letters or digits.
     """
     return sum(character.isalnum() for character in text) >= _TEXT_MINIMUM
+
 
 def read_pages(data: bytes, mime_type: str) -> list[PageContent]:
     """Return one entry per page. Images and sparse PDF pages need OCR.
@@ -61,6 +64,7 @@ def read_pages(data: bytes, mime_type: str) -> list[PageContent]:
     if mime_type == "application/pdf":
         return _pdf_pages(data)
     return [PageContent(number=1, text="", source="needs_ocr")]
+
 
 def render_page_image(data: bytes, page_number: int):
     """Rasterise one PDF page for OCR.
@@ -86,6 +90,7 @@ def render_page_image(data: bytes, page_number: int):
     except (PdfiumError, IndexError) as exc:
         raise UnreadableDocument() from exc
 
+
 def render_page_png(data: bytes, page_number: int) -> bytes:
     """Return one PDF page as a PNG, without a viewer toolbar.
 
@@ -103,9 +108,11 @@ def render_page_png(data: bytes, page_number: int) -> bytes:
     render_page_image(data, page_number).save(buffer, format="PNG")
     return buffer.getvalue()
 
+
 def ocr_program_available() -> bool:
     """Return whether the Tesseract program is on PATH."""
     return shutil.which("tesseract") is not None
+
 
 def recognise_image(image: object) -> str:
     """Read one page image with the local Tesseract program.
@@ -124,6 +131,7 @@ def recognise_image(image: object) -> str:
     import pytesseract
 
     return str(pytesseract.image_to_string(image, lang="eng"))
+
 
 def _pdf_pages(data: bytes) -> list[PageContent]:
     """Read embedded text from each PDF page."""

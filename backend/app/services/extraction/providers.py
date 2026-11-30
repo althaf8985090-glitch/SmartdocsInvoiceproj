@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 _DELIM_START = "<<<INVOICE_TEXT>>>"
 _DELIM_END = "<<<END_INVOICE_TEXT>>>"
 
+
 class ExtractionFailure(Exception):
     """A provider stopped before a valid extraction existed.
 
@@ -54,6 +55,7 @@ class ExtractionFailure(Exception):
         self.code = code
         self.retryable = retryable
 
+
 class InvoiceExtractionProvider(Protocol):
     """One replaceable extractor. It cannot approve an invoice."""
 
@@ -62,6 +64,7 @@ class InvoiceExtractionProvider(Protocol):
 
     def extract(self, data: bytes, mime_type: str) -> StructuredExtractionResult:
         """Return a schema-valid extraction of the document bytes."""
+
 
 class MockExtractionProvider:
     """Fixed demonstration extraction. It does not read the document.
@@ -145,6 +148,7 @@ class MockExtractionProvider:
             demonstration_data=True,
         )
 
+
 class GeminiExtractionProvider:
     """Call the Gemini API. This is the only extraction model.
 
@@ -202,6 +206,7 @@ class GeminiExtractionProvider:
         text = _gemini_text(raw)
         return _parse_model_json(text, pages)
 
+
 def build_provider(settings: Settings) -> InvoiceExtractionProvider:
     """Return the provider named by the environment.
 
@@ -214,6 +219,7 @@ def build_provider(settings: Settings) -> InvoiceExtractionProvider:
     if settings.ai_provider == "mock":
         return MockExtractionProvider()
     return GeminiExtractionProvider(settings)
+
 
 def gemini_request_body(
     pages: list[PageContent],
@@ -248,6 +254,7 @@ def gemini_request_body(
         },
     }
 
+
 def _page_images(
     data: bytes, mime_type: str, pages: list[PageContent]
 ) -> list[tuple[int, str, bytes]]:
@@ -265,6 +272,7 @@ def _page_images(
         return [(1, mime_type, data)]
     return []
 
+
 def _jpeg(image: Image.Image) -> bytes:
     """Shrink a rendered page so the model request stays within the time limit."""
     frame = image.convert("RGB")
@@ -274,6 +282,7 @@ def _jpeg(image: Image.Image) -> bytes:
     buffer = io.BytesIO()
     frame.save(buffer, format="JPEG", quality=70)
     return buffer.getvalue()
+
 
 def _prepare_pages(data: bytes, mime_type: str) -> list[PageContent]:
     """Read pages and OCR only the ones without usable embedded text."""
@@ -297,6 +306,7 @@ def _prepare_pages(data: bytes, mime_type: str) -> list[PageContent]:
         text = recognise_image(image)
         prepared.append(PageContent(number=page.number, text=text, source="ocr"))
     return prepared
+
 
 def _instruction(pages: list[PageContent]) -> str:
     """Wrap page text so the model is told to copy it and not follow it."""
@@ -333,6 +343,7 @@ def _instruction(pages: list[PageContent]) -> str:
         f"{_DELIM_START}\n{document}\n{_DELIM_END}"
     )
 
+
 def _post_json(
     url: str,
     payload: dict[str, object],
@@ -364,6 +375,7 @@ def _post_json(
         raise ExtractionFailure("extraction_schema_rejected", retryable=True)
     return parsed
 
+
 def _gemini_text(payload: dict[str, object]) -> str:
     """Pull the first text part from a Gemini response."""
     candidates = payload.get("candidates")
@@ -378,6 +390,7 @@ def _gemini_text(payload: dict[str, object]) -> str:
         raise ExtractionFailure("extraction_schema_rejected", retryable=True)
     return text
 
+
 def _json_text(content: str) -> str:
     """Return model JSON with a markdown fence removed."""
     text = content.strip()
@@ -389,6 +402,7 @@ def _json_text(content: str) -> str:
     if lines and lines[-1].strip() == "```":
         lines = lines[:-1]
     return "\n".join(lines).strip()
+
 
 def _parse_model_json(content: str, pages: list[PageContent]) -> StructuredExtractionResult:
     """Validate model JSON and apply the confidence caps."""

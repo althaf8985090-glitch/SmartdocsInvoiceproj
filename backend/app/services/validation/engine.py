@@ -55,6 +55,7 @@ _CONFIDENCE_LABELS = {
 }
 _LEAVE_STORED = {"APPROVED", "UPLOADED", "PROCESSING"}
 
+
 def write_validation(database: AppDatabase, invoice_id: UUID, *, today: date | None = None) -> str:
     """Revalidate one invoice and return the derived status.
 
@@ -116,6 +117,7 @@ def write_validation(database: AppDatabase, invoice_id: UUID, *, today: date | N
     )
     return status
 
+
 def refresh_review_checks(database: AppDatabase, invoice_id: UUID) -> None:
     """Store a fresh validation run for an invoice that is still being checked.
 
@@ -131,6 +133,7 @@ def refresh_review_checks(database: AppDatabase, invoice_id: UUID) -> None:
     if row is None or str(row.get("workflow_status")) in _LEAVE_STORED:
         return
     write_validation(database, invoice_id)
+
 
 def list_findings(database: AppDatabase, invoice_id: UUID) -> list[dict[str, object]]:
     """Return the current open findings for one invoice.
@@ -150,6 +153,7 @@ def list_findings(database: AppDatabase, invoice_id: UUID) -> list[dict[str, obj
             }
         )
     )
+
 
 def _settings(database: AppDatabase) -> dict[str, object]:
     """Read the configurable thresholds, using the documented defaults."""
@@ -175,6 +179,7 @@ def _settings(database: AppDatabase) -> dict[str, object]:
         "arithmetic_tolerance_minor_units": found.get("arithmetic_tolerance_minor_units") or 1,
     }
 
+
 def _match_supplier(database: AppDatabase, row: dict[str, object]) -> dict[str, object] | None:
     """Match a supplier by tax number, registered name, or alias."""
     tax = _text(row.get("supplier_tax_number_reviewed"))
@@ -192,6 +197,7 @@ def _match_supplier(database: AppDatabase, row: dict[str, object]) -> dict[str, 
     if alias is None:
         return None
     return database.suppliers.find_one({"_id": alias["supplier_id"], "is_active": True})
+
 
 def _match_purchase_order(
     database: AppDatabase,
@@ -221,6 +227,7 @@ def _match_purchase_order(
     if holder is not None and holder[0] != str(row.get("_id")):
         return None, True
     return order, False
+
 
 def _duplicate_flags(
     database: AppDatabase,
@@ -264,6 +271,7 @@ def _duplicate_flags(
             flags["potential"] = True
     return flags
 
+
 def _method(
     database: AppDatabase,
     other: dict[str, object],
@@ -287,6 +295,7 @@ def _method(
         return "potential_composite"
     return None
 
+
 def _same_composite(other: dict[str, object], row: dict[str, object]) -> bool:
     """Return whether two invoices share a name, date, and total but not a number."""
     same_name = normalise_supplier_name(_text(other.get("supplier_name_reviewed")) or "") == (
@@ -299,9 +308,11 @@ def _same_composite(other: dict[str, object], row: dict[str, object]) -> bool:
     )
     return bool(same_name and same_date and same_total and different_number)
 
+
 def _other_invoices(database: AppDatabase, invoice_id: UUID) -> list[dict[str, object]]:
     """Return every invoice except the one being checked."""
     return list(database.invoices.find({"_id": {"$ne": str(invoice_id)}}))
+
 
 def _save_match(
     database: AppDatabase,
@@ -333,6 +344,7 @@ def _save_match(
         }
     )
 
+
 def _resolved(
     database: AppDatabase, invoice_id: UUID, other: dict[str, object], method: str
 ) -> str | None:
@@ -347,6 +359,7 @@ def _resolved(
     if existing is None:
         return None
     return str(existing.get("resolution_status"))
+
 
 def _reviewed(
     row: dict[str, object],
@@ -461,6 +474,7 @@ def _reviewed(
         accepted_absences=_absences(row),
     )
 
+
 def _acknowledged_codes(database: AppDatabase, invoice_id: UUID, version: int) -> set[str]:
     """Return warning codes already acknowledged for this reviewed version."""
     return {
@@ -473,6 +487,7 @@ def _acknowledged_codes(database: AppDatabase, invoice_id: UUID, version: int) -
             }
         )
     }
+
 
 def _store_findings(
     database: AppDatabase,
@@ -507,6 +522,7 @@ def _store_findings(
             }
         )
 
+
 def _reviewed_line(item: dict[str, object]) -> ReviewedLine:
     """Copy one stored line into the value object the rules accept."""
     return ReviewedLine(
@@ -525,6 +541,7 @@ def _reviewed_line(item: dict[str, object]) -> ReviewedLine:
         igst=_decimal(item.get("igst")),
     )
 
+
 def _line_gst_amount(item: dict[str, object]) -> Decimal | None:
     """Return the stored GST amount, or the sum of a printed split.
 
@@ -540,6 +557,7 @@ def _line_gst_amount(item: dict[str, object]) -> Decimal | None:
         return None
     return sum(known, Decimal("0"))
 
+
 def _reviewed_tax(row: dict[str, object]) -> Decimal | None:
     """Return the tax total. A bill of supply or non-GST invoice with no tax is zero.
 
@@ -551,12 +569,14 @@ def _reviewed_tax(row: dict[str, object]) -> Decimal | None:
         return Decimal("0.00")
     return amount
 
+
 def _absences(row: dict[str, object]) -> tuple[str, ...]:
     """Return the absences the clerk has confirmed."""
     raw = row.get("accepted_absences")
     if not isinstance(raw, list):
         return ()
     return tuple(str(item) for item in raw if item)
+
 
 def _supplier_limit(
     supplier: dict[str, object] | None,
@@ -568,6 +588,7 @@ def _supplier_limit(
     currency = _text(supplier.get("threshold_currency"))
     return amount, currency, amount is not None and currency is not None
 
+
 def _lines_unscored(rows: list[dict[str, object]]) -> bool:
     """Return whether a line total was not scored, or was scored low or unknown."""
     if not rows:
@@ -577,6 +598,7 @@ def _lines_unscored(rows: list[dict[str, object]]) -> bool:
         if score in {None, "", "low", "unknown"}:
             return True
     return False
+
 
 def omitted_extracted_amounts(database: AppDatabase, invoice_id: UUID) -> frozenset[str]:
     """Return discount, charges, or tax keys the stored extraction left empty.
@@ -595,6 +617,7 @@ def omitted_extracted_amounts(database: AppDatabase, invoice_id: UUID) -> frozen
         for name in ("discount_amount", "additional_charges")
         if payload.get(name) is None or payload.get(name) == ""
     )
+
 
 def _absent_amount_zeros(row: dict[str, object]) -> dict[str, Decimal128]:
     """Store zero for an absent discount, charge, or GST component.
@@ -619,6 +642,7 @@ def _absent_amount_zeros(row: dict[str, object]) -> dict[str, Decimal128]:
         stored["tax_total"] = money_to_bson(Decimal("0.00"))
     return stored
 
+
 def _decimal(value: object) -> Decimal | None:
     """Read a stored amount as a decimal, or None when it is empty."""
     if isinstance(value, Decimal128):
@@ -629,11 +653,13 @@ def _decimal(value: object) -> Decimal | None:
         return Decimal(value)
     return None
 
+
 def _text(value: object) -> str | None:
     """Return stored text, or None when the value is empty."""
     if value is None or value == "":
         return None
     return str(value)
+
 
 def _date(value: object) -> date | None:
     """Read a stored calendar date, or None when it is missing or invalid."""
@@ -645,6 +671,7 @@ def _date(value: object) -> date | None:
         except ValueError:
             return None
     return None
+
 
 def amount_or_none(value: str | None) -> Decimal128 | None:
     """Store a correction amount, rejecting a float by accepting only a string.

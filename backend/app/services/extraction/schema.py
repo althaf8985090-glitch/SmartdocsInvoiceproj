@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Confidence = Literal["high", "medium", "low", "unknown"]
 
+
 def _short_text(value: object, limit: int) -> str | None:
     """Return a single-line reference, or None when it is empty or too long."""
     if not isinstance(value, str):
@@ -23,6 +24,7 @@ def _short_text(value: object, limit: int) -> str | None:
         return None
     return text
 
+
 def _choice(value: object, allowed: dict[str, str]) -> str | None:
     """Return the canonical label, or None when the model used another word."""
     if value is None:
@@ -30,6 +32,7 @@ def _choice(value: object, allowed: dict[str, str]) -> str | None:
     if not isinstance(value, str):
         return None
     return allowed.get(" ".join(value.split()).casefold())
+
 
 def parse_amount(value: object) -> str | None:
     """Read one amount without discarding the rest of the extraction.
@@ -67,6 +70,7 @@ def parse_amount(value: object) -> str | None:
     if amount.as_tuple().exponent < -4:
         return None
     return format(amount, "f")
+
 
 class LineExtraction(BaseModel):
     """One extracted invoice line. Totals stay strings until review."""
@@ -129,6 +133,7 @@ class LineExtraction(BaseModel):
         if isinstance(value, str):
             value = value.replace("%", "")
         return parse_amount(value)
+
 
 class StructuredExtractionResult(BaseModel):
     """The only shape a provider may return.

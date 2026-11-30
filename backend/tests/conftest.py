@@ -40,6 +40,7 @@ def client() -> Iterator[object]:
         yield test_client
     reset_client()
 
+
 @pytest.fixture
 def mongo_database():
     """Return the test database, or skip when MongoDB is not running."""

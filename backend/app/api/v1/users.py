@@ -19,6 +19,7 @@ from app.services.accounts import create_user, delete_user, list_users, reset_pa
 
 router = APIRouter(prefix="/admin/users", tags=["users"])
 
+
 @router.post("", response_model=AccountCreatedResponse)
 def create(body: UserCreateRequest, db: Db, principal: Admin, _: Csrf) -> AccountCreatedResponse:
     """Create an employee and return the generated password once.
@@ -38,6 +39,7 @@ def create(body: UserCreateRequest, db: Db, principal: Admin, _: Csrf) -> Accoun
         temporary_password=created.temporary_password,
     )
 
+
 @router.get("", response_model=list[UserPublic])
 def read_users(db: Db, principal: Admin) -> list[UserPublic]:
     """List staff accounts. Password hashes are not copied onto the response.
@@ -51,6 +53,7 @@ def read_users(db: Db, principal: Admin) -> list[UserPublic]:
     """
     del principal
     return [UserPublic.model_validate(account) for account in list_users(db)]
+
 
 @router.delete("/{user_id}")
 def remove(
@@ -76,6 +79,7 @@ def remove(
     """
     delete_user(db, settings, principal.user, user_id, pin=body.pin)
     return {"status": "deleted"}
+
 
 @router.patch("/{user_id}", response_model=UserPublic)
 def update(
@@ -105,6 +109,7 @@ def update(
         is_active=body.is_active,
     )
     return UserPublic.model_validate(account)
+
 
 @router.post("/{user_id}/password-reset", response_model=PasswordResetResponse)
 def reset(user_id: UUID, db: Db, principal: Admin, _: Csrf) -> PasswordResetResponse:

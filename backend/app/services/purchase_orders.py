@@ -23,9 +23,11 @@ from app.services.errors import PurchaseOrderRejected
 
 _NOT_A_REFERENCE = frozenset({"na", "n/a", "n.a", "n.a.", "none", "nil"})
 
+
 def normalised_reference(value: object) -> str:
     """Return a purchase-order reference without extra spaces."""
     return " ".join(str(value or "").split())
+
 
 def first_purchase_order_use(rows: list[dict[str, object]]) -> dict[str, tuple[str, str]]:
     """Return the earliest invoice that stores each purchase-order reference.
@@ -51,6 +53,7 @@ def first_purchase_order_use(rows: list[dict[str, object]]) -> dict[str, tuple[s
         )
     return uses
 
+
 def purchase_order_uses(database: AppDatabase) -> dict[str, tuple[str, str]]:
     """Return the invoice that currently stores each purchase-order reference."""
     rows = list(
@@ -60,6 +63,7 @@ def purchase_order_uses(database: AppDatabase) -> dict[str, tuple[str, str]]:
         )
     )
     return first_purchase_order_use(rows)
+
 
 def creator_names(
     orders: list[dict[str, object]],
@@ -94,6 +98,7 @@ def creator_names(
         person = str(order.get("created_by") or "") or audited.get(order_id, "")
         result[order_id] = names.get(person, "")
     return result
+
 
 def list_purchase_orders(database: AppDatabase) -> dict[str, object]:
     """Return purchase orders and the suppliers that can receive a new one.
@@ -138,6 +143,7 @@ def list_purchase_orders(database: AppDatabase) -> dict[str, object]:
         for supplier_id, name in sorted(suppliers.items(), key=lambda item: item[1])
     ]
     return {"items": orders, "suppliers": choices}
+
 
 def create_purchase_order(
     database: AppDatabase,
@@ -214,6 +220,7 @@ def create_purchase_order(
         raise PurchaseOrderRejected("That purchase order number is already used.") from exc
     return str(order_id)
 
+
 def _creator_names_for(database: AppDatabase, orders: list[dict[str, object]]) -> dict[str, str]:
     """Resolve creator names from the order and, for older orders, the audit."""
     stored = {str(order.get("created_by")) for order in orders if order.get("created_by")}
@@ -238,12 +245,14 @@ def _creator_names_for(database: AppDatabase, orders: list[dict[str, object]]) -
         users = list(database.users.find({"_id": {"$in": list(stored)}}, {"full_name": 1}))
     return creator_names(orders, audits, users)
 
+
 def _supplier_name(database: AppDatabase, supplier_id: str) -> str:
     """Return the supplier name, including an inactive supplier on an old order."""
     row = database.suppliers.find_one({"_id": supplier_id}, {"registered_name": 1})
     if row is None:
         return ""
     return str(row.get("registered_name") or "")
+
 
 def _amount(value: str) -> Decimal:
     """Return a non-negative decimal amount."""
@@ -256,12 +265,14 @@ def _amount(value: str) -> Decimal:
         raise PurchaseOrderRejected("Enter the amount as a decimal number.")
     return amount
 
+
 def _iso_date(value: str, message: str) -> date:
     """Return a calendar date, or reject the field."""
     try:
         return date.fromisoformat(value.strip())
     except ValueError as exc:
         raise PurchaseOrderRejected(message) from exc
+
 
 def _amount_text(value: object) -> str | None:
     """Return a stored amount as a decimal string."""
@@ -271,6 +282,7 @@ def _amount_text(value: object) -> str | None:
         return format(money_from_bson(value), "f")  # type: ignore[arg-type]
     except (AttributeError, TypeError, ValueError):
         return str(value)
+
 
 def _date_text(value: object) -> str | None:
     """Return a stored date as text."""

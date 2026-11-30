@@ -12,12 +12,14 @@ from uuid import UUID
 
 logger = logging.getLogger(__name__)
 
+
 class DocumentStoreError(Exception):
     """Private storage could not be read or written.
 
     The message is for the server log. Callers replace it with a generic
     client error so the directory path is not returned.
     """
+
 
 def assert_private_storage(path: Path) -> Path:
     """Refuse a storage directory that sits inside a synced OneDrive folder.
@@ -34,6 +36,7 @@ def assert_private_storage(path: Path) -> Path:
     if "onedrive" in str(path).casefold():
         raise DocumentStoreError("storage directory is inside a synced folder")
     return path
+
 
 def write_document(root: Path, key: str, data: bytes) -> None:
     """Write invoice bytes to `root / key`, replacing a partial file on success.
@@ -59,6 +62,7 @@ def write_document(root: Path, key: str, data: bytes) -> None:
         if temporary.exists():
             temporary.unlink(missing_ok=True)
 
+
 def read_document(root: Path, key: str) -> bytes:
     """Read one stored invoice.
 
@@ -79,6 +83,7 @@ def read_document(root: Path, key: str) -> bytes:
         logger.warning("document read failed", extra={"error_type": type(exc).__name__})
         raise DocumentStoreError("document read failed") from exc
 
+
 def delete_document(root: Path, key: str) -> None:
     """Remove a file after the database insert failed.
 
@@ -90,6 +95,7 @@ def delete_document(root: Path, key: str) -> None:
         _destination(root, key).unlink(missing_ok=True)
     except (DocumentStoreError, OSError) as exc:
         logger.warning("document cleanup failed", extra={"error_type": type(exc).__name__})
+
 
 def _destination(root: Path, key: str) -> Path:
     """Resolve a storage key and refuse anything that leaves the root."""

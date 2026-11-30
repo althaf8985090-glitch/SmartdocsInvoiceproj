@@ -21,6 +21,7 @@ _IMPORTANT = (
     "grand_total",
 )
 
+
 def cap_confidence(
     result: StructuredExtractionResult,
     pages: list[PageContent],
@@ -44,6 +45,7 @@ def cap_confidence(
         for line in result.lines
     ]
     return result.model_copy(update={"field_confidence": confidence, "lines": lines})
+
 
 def _cap(stated: str, value: str | None, pages: list[PageContent]) -> str:
     """Return the stored confidence for one value."""

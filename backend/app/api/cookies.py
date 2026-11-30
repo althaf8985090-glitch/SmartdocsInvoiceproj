@@ -30,6 +30,7 @@ def write_csrf_cookie(response: Response, settings: Settings, token: str) -> Non
         path="/",
     )
 
+
 def write_session_cookies(
     response: Response,
     settings: Settings,
@@ -66,6 +67,7 @@ def write_session_cookies(
         path="/",
     )
 
+
 def clear_auth_cookies(response: Response, settings: Settings) -> None:
     """Remove the session and CSRF cookies.
 
@@ -77,9 +79,11 @@ def clear_auth_cookies(response: Response, settings: Settings) -> None:
     response.delete_cookie(SESSION_COOKIE, path="/", secure=secure, samesite="lax")
     response.delete_cookie(CSRF_COOKIE, path="/", secure=secure, samesite="lax")
 
+
 def _secure(settings: Settings) -> bool:
     """Return whether cookies should be marked Secure."""
     return settings.app_env == "production"
+
 
 def _max_age(settings: Settings) -> int:
     """Return the cookie lifetime in seconds, matching the absolute session."""

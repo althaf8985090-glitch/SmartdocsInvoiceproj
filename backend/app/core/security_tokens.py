@@ -16,6 +16,7 @@ SESSION_COOKIE = "smartdocs_session"
 CSRF_COOKIE = "smartdocs_csrf"
 CSRF_HEADER = "X-CSRF-Token"
 
+
 def new_token() -> str:
     """Return a random URL-safe token.
 
@@ -23,6 +24,7 @@ def new_token() -> str:
         A token suitable for a cookie. It is not a password.
     """
     return secrets.token_urlsafe(32)
+
 
 def secret_matches(supplied: str, expected: str) -> bool:
     """Return whether two secrets match, without revealing which is longer.
@@ -41,6 +43,7 @@ def secret_matches(supplied: str, expected: str) -> bool:
         return False
     return hmac.compare_digest(hash_token(supplied), hash_token(expected))
 
+
 def hash_token(token: str) -> str:
     """Return the SHA-256 hex digest of a session token.
 
@@ -51,6 +54,7 @@ def hash_token(token: str) -> str:
         Hex digest stored in sessions.token_hash.
     """
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
 
 def source_hash(host: str | None) -> str:
     """Hash a client address so login attempts do not keep the raw address.
@@ -63,6 +67,7 @@ def source_hash(host: str | None) -> str:
     """
     value = (host or "unknown").strip() or "unknown"
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
 
 def tokens_match(cookie_value: str | None, header_value: str | None) -> bool:
     """Return whether the CSRF cookie and header are the same non-empty token.

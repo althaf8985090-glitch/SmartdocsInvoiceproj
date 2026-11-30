@@ -27,6 +27,7 @@ def normalise_supplier_name(value: str) -> str:
     )
     return " ".join(cleaned.split())
 
+
 def normalise_invoice_number(value: str) -> str:
     """Return the exact-match form of an invoice number.
 

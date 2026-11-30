@@ -1070,9 +1070,14 @@ function EditCard({
       <h2>{title}</h2>
       <div className="review-form-grid">
         {rows.map((item) => {
-          const tax = item.name === "tax_total" ? taxFieldState(draft, approvedTax, taxAwaiting) : null;
+          const tax =
+            item.name === "tax_total" ? taxFieldState(draft, approvedTax, taxAwaiting) : null;
           const grand = item.name === "grand_total" ? grandFieldState(draft, approvedGrand) : null;
-          const gstin = gstinTone(item.name, draft[item.name] ?? "", approvedGstin[item.name] ?? null);
+          const gstin = gstinTone(
+            item.name,
+            draft[item.name] ?? "",
+            approvedGstin[item.name] ?? null,
+          );
           const ready = gstin
             ? gstin === "ready"
             : tax
@@ -1178,12 +1183,13 @@ function EditCard({
               </span>
               {tax?.tone === "wrong" ? (
                 <p className="review-status review-status-bad">
-                  The amount should be {tax.sum}, but it is showing {(draft.tax_total ?? "").trim()}.
+                  {`The amount should be ${tax.sum}, but it is showing ${(draft.tax_total ?? "").trim()}.`}
                 </p>
               ) : null}
               {grand?.tone === "wrong" ? (
                 <p className="review-status review-status-bad">
-                  The amount should be {grand.sum}, but it is showing {grand.shown || "a blank amount"}.
+                  The amount should be {grand.sum}, but it is showing{" "}
+                  {grand.shown || "a blank amount"}.
                 </p>
               ) : null}
             </div>
@@ -1206,11 +1212,7 @@ function gstinMessage(name: string): string {
     : "The supplier GSTIN is not a 15-character GSTIN.";
 }
 
-function gstinTone(
-  name: string,
-  value: string,
-  approved: string | null,
-): "ready" | "bad" | null {
+function gstinTone(name: string, value: string, approved: string | null): "ready" | "bad" | null {
   if (!isGstinField(name)) {
     return null;
   }
@@ -1387,8 +1389,7 @@ function FieldEditor({
     const matched =
       suppliers.find((supplier) => supplier.id === supplierId) ??
       suppliers.find(
-        (supplier) =>
-          supplier.registered_name.trim().toLowerCase() === value.trim().toLowerCase(),
+        (supplier) => supplier.registered_name.trim().toLowerCase() === value.trim().toLowerCase(),
       );
     const selected = matched?.id ?? value;
     return (
@@ -1824,7 +1825,8 @@ function PurchaseOrderDialog({
 }): ReactElement {
   const [error, setError] = useState("");
   const matched = suppliers.find(
-    (supplier) => supplier.registered_name.trim().toLowerCase() === supplierName.trim().toLowerCase(),
+    (supplier) =>
+      supplier.registered_name.trim().toLowerCase() === supplierName.trim().toLowerCase(),
   );
   const code = /^[A-Za-z]{3}$/.test(currency.trim()) ? currency.trim().toUpperCase() : "INR";
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -1890,7 +1892,13 @@ function PurchaseOrderDialog({
         </label>
         <label className="ledger-field">
           Currency
-          <input className="ledger-input" name="currency" defaultValue={code} maxLength={3} required />
+          <input
+            className="ledger-input"
+            name="currency"
+            defaultValue={code}
+            maxLength={3}
+            required
+          />
         </label>
         <label className="ledger-field">
           Issued on

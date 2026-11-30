@@ -46,6 +46,7 @@ from app.services.extraction.pages import render_page_png
 logger = logging.getLogger(__name__)
 _READ_SIZE = 64 * 1024
 
+
 @dataclass(frozen=True)
 class StoredInvoice:
     """Public invoice fields. The storage key and directory are absent.
@@ -94,6 +95,7 @@ class StoredInvoice:
     error_code: str | None = None
     can_reread: bool = False
 
+
 @dataclass(frozen=True)
 class InvoicePage:
     """One page of an authorised invoice list.
@@ -110,6 +112,7 @@ class InvoicePage:
     offset: int
     total: int
 
+
 @dataclass(frozen=True)
 class DownloadableInvoice:
     """Bytes and the display name for an authorised download.
@@ -123,6 +126,7 @@ class DownloadableInvoice:
     filename: str
     mime_type: str
     content: bytes
+
 
 def receive_invoice(
     database: AppDatabase,
@@ -237,6 +241,7 @@ def receive_invoice(
         job_status="queued",
     )
 
+
 def list_invoices(
     database: AppDatabase,
     user: User,
@@ -256,7 +261,7 @@ def list_invoices(
         scope: `all`, `approved`, `pending_approval`, or `open`. A clerk is
             still limited to invoices they uploaded.
         number: Optional invoice-number text. A blank value does not filter.
-            
+
 
     Returns:
         The page and the total visible to this account.
@@ -299,6 +304,7 @@ def list_invoices(
         )
     return InvoicePage(items=items, limit=limit, offset=offset, total=total)
 
+
 def get_invoice(database: AppDatabase, user: User, invoice_id: UUID) -> StoredInvoice:
     """Return one invoice when it is inside the caller's scope.
 
@@ -318,6 +324,7 @@ def get_invoice(database: AppDatabase, user: User, invoice_id: UUID) -> StoredIn
     row, document = _load_visible(database, user, invoice_id)
     names = _uploader_names(database, {str(row.get("uploaded_by"))})
     return _combine(row, document, uploader_name=names.get(str(row.get("uploaded_by"))))
+
 
 def download_invoice(
     database: AppDatabase,
@@ -353,6 +360,7 @@ def download_invoice(
         mime_type=str(document["mime_type"]),
         content=content,
     )
+
 
 def preview_invoice_page(
     database: AppDatabase,
@@ -393,6 +401,7 @@ def preview_invoice_page(
     except UnreadableDocument as exc:
         raise InvoiceNotFound() from exc
 
+
 def _require_ready_account(user: User) -> None:
     """Block invoice work until a temporary password has been replaced."""
     if user.account_setup_required:
@@ -400,12 +409,14 @@ def _require_ready_account(user: User) -> None:
     if user.must_change_password:
         raise PasswordChangeRequired()
 
+
 def _storage_root(settings: Settings) -> Path:
     """Return the private directory, or refuse a synced location."""
     try:
         return assert_private_storage(settings.storage_path)
     except DocumentStoreError as exc:
         raise UploadNotConfigured() from exc
+
 
 def _setting_int(database: AppDatabase, key: str) -> int:
     """Read one positive integer setting. A missing value closes upload."""
@@ -415,6 +426,7 @@ def _setting_int(database: AppDatabase, key: str) -> int:
         logger.warning("upload setting is missing", extra={"setting": key})
         raise UploadNotConfigured()
     return value
+
 
 def _read_limited(stream: BinaryIO, limit: int) -> bytes:
     """Read the body and stop once it passes the configured size."""
@@ -432,11 +444,13 @@ def _read_limited(stream: BinaryIO, limit: int) -> bytes:
         raise UnsupportedFileType()
     return b"".join(chunks)
 
+
 def _visible_query(user: User) -> dict[str, object]:
     """Limit a clerk to their own uploads. An administrator is not limited."""
     if user.role == "admin":
         return {}
     return {"uploaded_by": str(user.id)}
+
 
 def _number_filter(number: str) -> dict[str, object]:
     """Match a typed invoice number without treating it as a pattern.
@@ -449,6 +463,7 @@ def _number_filter(number: str) -> dict[str, object]:
         return {}
     return {"invoice_number_raw": {"$regex": re.escape(cleaned), "$options": "i"}}
 
+
 def _scope_filter(scope: str) -> dict[str, object]:
     """Return the workflow filter for a named list. Unknown scopes show all."""
     if scope == "approved":
@@ -458,6 +473,7 @@ def _scope_filter(scope: str) -> dict[str, object]:
     if scope == "open":
         return {"workflow_status": {"$ne": "APPROVED"}}
     return {}
+
 
 def _uploader_names(database: AppDatabase, user_ids: set[str]) -> dict[str, str]:
     """Load display names for the uploaders on one invoice page."""
@@ -471,6 +487,7 @@ def _uploader_names(database: AppDatabase, user_ids: set[str]) -> dict[str, str]
         email = str(row.get("email") or "").strip()
         names[str(row["_id"])] = full_name or email or "A staff member"
     return names
+
 
 def _jobs_for(database: AppDatabase, invoice_ids: list[str]) -> dict[str, dict[str, object]]:
     """Load the processing job for each invoice on this page.
@@ -490,6 +507,7 @@ def _jobs_for(database: AppDatabase, invoice_ids: list[str]) -> dict[str, dict[s
     )
     return {str(item["invoice_id"]): item for item in found}
 
+
 def _reread(
     row: dict[str, object],
     job: dict[str, object] | None,
@@ -498,7 +516,7 @@ def _reread(
 
     A successful invoice has neither. A failed job that is marked retryable,
     and has not been corrected, can be queued again. A corrupt file cannot.
-    
+
 
     Args:
         row: Invoice document.
@@ -516,12 +534,14 @@ def _reread(
     allowed = bool(job and job.get("retryable")) and int(row.get("version") or 1) == 1
     return text, allowed
 
+
 def _documents_for(database: AppDatabase, invoice_ids: list[str]) -> dict[str, dict[str, object]]:
     """Load document records for one page of invoices."""
     if not invoice_ids:
         return {}
     found = database.invoice_documents.find({"invoice_id": {"$in": invoice_ids}})
     return {str(item["invoice_id"]): item for item in found}
+
 
 def _load_visible(
     database: AppDatabase,
@@ -539,6 +559,7 @@ def _load_visible(
         raise InvoiceNotFound()
     return row, document
 
+
 def _repeated_invoice_numbers(database: AppDatabase, user: User) -> set[str]:
     """Return invoice numbers that appear on more than one visible invoice.
 
@@ -554,6 +575,7 @@ def _repeated_invoice_numbers(database: AppDatabase, user: User) -> set[str]:
         if number:
             counts[number] = counts.get(number, 0) + 1
     return {number for number, count in counts.items() if count > 1}
+
 
 def _combine(
     row: dict[str, object],
@@ -590,6 +612,7 @@ def _combine(
         error_code=error_code,
         can_reread=can_reread,
     )
+
 
 def _view_from_parts(
     *,

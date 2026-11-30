@@ -17,6 +17,7 @@ from app.services.extraction.jobs import process_next_job
 
 logger = logging.getLogger(__name__)
 
+
 def main() -> None:
     """Claim queued jobs until the process is asked to stop.
 
@@ -47,6 +48,7 @@ def main() -> None:
             logger.exception("worker could not finish a job")
             worked = True
         stop.wait(0 if worked else 2)
+
 
 if __name__ == "__main__":
     main()

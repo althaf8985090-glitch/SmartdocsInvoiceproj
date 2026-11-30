@@ -43,12 +43,14 @@ def test_decimal_sum_matches_and_float_boundary_does_not() -> None:
     assert minor_tolerance("JPY", 1) == Decimal("1")
     assert minor_tolerance("BHD", 1) == Decimal("0.001")
 
+
 def test_future_and_old_dates_are_suspicious() -> None:
     today = date(2026, 6, 1)
     future = _invoice(invoice_date=date(2026, 6, 2), invoice_date_raw="2026-06-02")
     assert "future_date" in _codes(future, today=today)
     old = _invoice(invoice_date=date(2020, 1, 1), invoice_date_raw="2020-01-01")
     assert "suspicious_date" in _codes(old, today=today)
+
 
 def test_ambiguous_uk_date_warns_and_unscoped_date_blocks() -> None:
     parsed, ambiguous = parse_invoice_date("01/02/2026", uk_context=True)
@@ -98,6 +100,7 @@ def test_ambiguous_uk_date_warns_and_unscoped_date_blocks() -> None:
     blocked = _invoice(invoice_date=None, invoice_date_raw="01/02/2026", uk_context=False)
     assert "unparsed_date" in _codes(blocked, today=date(2026, 3, 1))
 
+
 def test_absent_discount_tax_and_charges_are_zero() -> None:
     blank = _invoice(
         tax_total=None,
@@ -110,6 +113,7 @@ def test_absent_discount_tax_and_charges_are_zero() -> None:
     assert "arithmetic_mismatch" not in _codes(blank)
     present = _invoice(tax_total=Decimal("20"), grand_total=Decimal("100"))
     assert "arithmetic_mismatch" in _codes(present)
+
 
 def test_unknown_supplier_and_purchase_order_rules() -> None:
     unknown = _invoice(supplier_matched=False)
@@ -133,6 +137,7 @@ def test_unknown_supplier_and_purchase_order_rules() -> None:
     assert "purchase_order_used" in _codes(used)
     assert "This purchase order is already used." in [item.message for item in _findings(used)]
     assert "purchase_order_required" not in _codes(accepted)
+
 
 def test_threshold_and_negative_total() -> None:
     high = _invoice(grand_total=Decimal("5000.00"), threshold=Decimal("5000.00"))
@@ -166,6 +171,7 @@ def test_threshold_and_negative_total() -> None:
         grand_total=Decimal("-1.00"), subtotal=Decimal("-1.00"), tax_total=Decimal("0")
     )
     assert "negative_total" in _codes(negative)
+
 
 def test_a_missing_gst_split_is_zero_and_not_an_alert() -> None:
     """A blank CGST, SGST, or IGST is zero."""
@@ -219,6 +225,7 @@ def test_a_missing_gst_split_is_zero_and_not_an_alert() -> None:
     )
     assert "gst_split_mismatch" not in _codes(approved)
 
+
 def test_grand_total_mismatch_names_both_amounts() -> None:
     """A grand total that is not the GST sum names both amounts."""
     printed = _invoice(
@@ -259,6 +266,7 @@ def test_grand_total_mismatch_names_both_amounts() -> None:
     )
     assert "arithmetic_mismatch" not in _codes(approved)
 
+
 def test_a_blank_unit_or_taxable_value_is_left_blank() -> None:
     """A missing unit or taxable value is not an error."""
     line = ReviewedLine(
@@ -292,6 +300,7 @@ def test_a_blank_unit_or_taxable_value_is_left_blank() -> None:
     quantity_messages = [item.message for item in _findings(missing_quantity)]
     assert "The line 1 quantity is missing." in quantity_messages
 
+
 def test_a_blank_line_discount_is_not_a_missing_field() -> None:
     """A discount the extractor left empty is zero."""
     line = ReviewedLine(
@@ -310,6 +319,7 @@ def test_a_blank_line_discount_is_not_a_missing_field() -> None:
     messages = [item.message for item in _findings(invoice)]
     assert not any("discount" in message.casefold() for message in messages)
 
+
 def test_approved_gstin_shape_does_not_block() -> None:
     """Approve anyway accepts a GSTIN that is not 15 characters."""
     blocked = _invoice(supplier_gstin="180046237 00012", customer_gstin="123456789")
@@ -324,6 +334,7 @@ def test_approved_gstin_shape_does_not_block() -> None:
     assert "invalid_supplier_gstin" not in _codes(allowed)
     assert "invalid_customer_gstin" not in _codes(allowed)
 
+
 def test_missing_gstin_and_non_invoice_block() -> None:
     blank = _invoice(supplier_gstin=None, due_date=None)
     assert "missing_field" in _codes(blank)
@@ -332,13 +343,12 @@ def test_missing_gstin_and_non_invoice_block() -> None:
     document = _invoice(document_assessment="not_invoice")
     assert "document_not_invoice" in _codes(document)
 
+
 def test_confirmed_absence_clears_only_the_fields_the_clerk_may_leave() -> None:
     """A blank phone can be confirmed. A tax invoice still needs a GSTIN."""
     blank_phone = _invoice(supplier_phone=None, accepted_absences=("supplier_phone",))
     assert "supplier_phone" not in {item.field_name for item in _findings(blank_phone)}
-    unregistered_tax = _invoice(
-        supplier_gstin=None, accepted_absences=("supplier_gstin",)
-    )
+    unregistered_tax = _invoice(supplier_gstin=None, accepted_absences=("supplier_gstin",))
     assert "supplier_gstin" in {item.field_name for item in _findings(unregistered_tax)}
     unregistered_bill = _invoice(
         invoice_type="bill_of_supply",
@@ -349,6 +359,7 @@ def test_confirmed_absence_clears_only_the_fields_the_clerk_may_leave() -> None:
     unknown = _invoice(payment_status="unknown", payment_method="cheque")
     assert _codes(unknown).isdisjoint({"invalid_payment_status", "invalid_payment_method"})
 
+
 def _findings(invoice: ReviewedInvoice):
     return evaluate_invoice(
         invoice,
@@ -356,6 +367,7 @@ def _findings(invoice: ReviewedInvoice):
         future_tolerance_days=0,
         tolerance_minor_units=1,
     )
+
 
 def test_confirmed_duplicate_blocks_and_acknowledgement_cannot_clear_it() -> None:
     invoice = _invoice(duplicate_confirmed=True)
@@ -386,6 +398,7 @@ def test_confirmed_duplicate_blocks_and_acknowledgement_cannot_clear_it() -> Non
     ]
     assert derive_status(warned, {item.code for item in warned}) == "BLOCKED"
 
+
 def _codes(invoice: ReviewedInvoice, *, today: date = date(2026, 4, 1)) -> set[str]:
     return {
         item.code
@@ -396,6 +409,7 @@ def _codes(invoice: ReviewedInvoice, *, today: date = date(2026, 4, 1)) -> set[s
             tolerance_minor_units=1,
         )
     }
+
 
 def _invoice(**overrides: object) -> ReviewedInvoice:
     values: dict[str, object] = {

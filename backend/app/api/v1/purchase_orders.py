@@ -14,6 +14,7 @@ from app.services.purchase_orders import create_purchase_order, list_purchase_or
 
 router = APIRouter(prefix="/purchase-orders", tags=["purchase-orders"])
 
+
 class PurchaseOrderBody(BaseModel):
     """One open purchase order."""
 
@@ -23,6 +24,7 @@ class PurchaseOrderBody(BaseModel):
     currency: str
     issued_on: str
     expires_on: str
+
 
 @router.get("")
 def read_purchase_orders(db: Db, principal: Ready) -> dict[str, object]:
@@ -37,6 +39,7 @@ def read_purchase_orders(db: Db, principal: Ready) -> dict[str, object]:
     """
     del principal
     return list_purchase_orders(db)
+
 
 @router.post("")
 def add_purchase_order(

@@ -31,6 +31,7 @@ def test_money_fields_round_trip_as_decimal128() -> None:
         money_to_bson(1.25)  # type: ignore[arg-type]
     assert ("purchase_orders", "authorised_amount") in MONEY_FIELDS
 
+
 def test_duty_rules_refuse_the_forbidden_writes() -> None:
     person = uuid4()
     other = uuid4()
@@ -44,6 +45,7 @@ def test_duty_rules_refuse_the_forbidden_writes() -> None:
     reject_extraction_rewrite({"invoice_number": "A"}, {"invoice_number": "A"})
     with pytest.raises(SafeguardError, match="audit_log_append_only"):
         reject_audit_mutation()
+
 
 def test_second_approved_identity_is_rejected(mongo_database) -> None:
     first = {

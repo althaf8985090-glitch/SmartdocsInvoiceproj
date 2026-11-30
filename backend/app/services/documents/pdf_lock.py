@@ -13,6 +13,7 @@ from threading import Lock
 
 _LOCK = Lock()
 
+
 @contextmanager
 def pdfium_call() -> Iterator[None]:
     """Hold the process-wide PDFium lock for one open, count, or render."""

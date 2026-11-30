@@ -24,6 +24,7 @@ class AppError(Exception):
         super().__init__(message)
         self.message = message
 
+
 class LoginRejected(AppError):
     """Sign-in failed. The message is the same for every cause."""
 
@@ -33,6 +34,7 @@ class LoginRejected(AppError):
     def __init__(self) -> None:
         """Use the single public sign-in failure sentence."""
         super().__init__("The email or password was not accepted.")
+
 
 class AuthenticationRequired(AppError):
     """The request has no usable session."""
@@ -44,6 +46,7 @@ class AuthenticationRequired(AppError):
         """Use the public signed-out sentence."""
         super().__init__("Sign in is required.")
 
+
 class CsrfRejected(AppError):
     """The CSRF header does not match the cookie."""
 
@@ -53,6 +56,7 @@ class CsrfRejected(AppError):
     def __init__(self) -> None:
         """Use the public verification sentence."""
         super().__init__("The request could not be verified.")
+
 
 class PermissionDenied(AppError):
     """The signed-in role cannot perform the action."""
@@ -64,6 +68,7 @@ class PermissionDenied(AppError):
         """Use the public authorisation sentence."""
         super().__init__("You cannot perform that action.")
 
+
 class PasswordChangeRequired(AppError):
     """A temporary password must be replaced before other work."""
 
@@ -73,6 +78,7 @@ class PasswordChangeRequired(AppError):
     def __init__(self) -> None:
         """Tell the signed-in person to replace the temporary password."""
         super().__init__("Change the temporary password before continuing.")
+
 
 class LastAdminProtected(AppError):
     """The change would leave the council with no active administrator."""
@@ -84,6 +90,7 @@ class LastAdminProtected(AppError):
         """Use the last-administrator sentence."""
         super().__init__("The last active administrator cannot be removed.")
 
+
 class EmailAlreadyUsed(AppError):
     """An admin tried to create an email that is already stored."""
 
@@ -94,6 +101,7 @@ class EmailAlreadyUsed(AppError):
         """Tell the admin the email is taken. Sign-in does not use this."""
         super().__init__("An account with that email already exists.")
 
+
 class InvalidEmail(AppError):
     """An administrator supplied an email address that cannot be stored."""
 
@@ -103,6 +111,7 @@ class InvalidEmail(AppError):
     def __init__(self) -> None:
         """Use the email sentence without repeating the address."""
         super().__init__("That email address cannot be used.")
+
 
 class InvalidPassword(AppError):
     """A new password failed the policy. The password is not repeated."""
@@ -118,6 +127,7 @@ class InvalidPassword(AppError):
         """
         super().__init__(message)
 
+
 class PasswordMismatch(AppError):
     """The two new passwords were not the same. Neither value is repeated."""
 
@@ -127,6 +137,7 @@ class PasswordMismatch(AppError):
     def __init__(self) -> None:
         """Tell the person to type the same password twice."""
         super().__init__("The passwords do not match.")
+
 
 class ProfileRejected(AppError):
     """A first-login detail cannot be stored."""
@@ -142,6 +153,7 @@ class ProfileRejected(AppError):
         """
         super().__init__(message)
 
+
 class AccountSetupRequired(AppError):
     """A generated account has not completed its one-time setup form."""
 
@@ -151,6 +163,7 @@ class AccountSetupRequired(AppError):
     def __init__(self) -> None:
         """Tell the person to finish setup before other work."""
         super().__init__("Finish setting up this account before continuing.")
+
 
 class AccountAlreadySetUp(AppError):
     """The one-time account form was already completed."""
@@ -162,6 +175,7 @@ class AccountAlreadySetUp(AppError):
         """Refuse a second setup without describing the stored details."""
         super().__init__("This account has already been set up.")
 
+
 class CurrentPasswordRejected(AppError):
     """The signed-in person did not supply their current password."""
 
@@ -171,6 +185,7 @@ class CurrentPasswordRejected(AppError):
     def __init__(self) -> None:
         """Use the current-password sentence."""
         super().__init__("The current password was not accepted.")
+
 
 class UnsupportedFileType(AppError):
     """The upload is not a PDF, PNG, or JPEG."""
@@ -182,6 +197,7 @@ class UnsupportedFileType(AppError):
         """Tell the person which invoice formats are accepted."""
         super().__init__("Upload a PDF, PNG, or JPEG invoice.")
 
+
 class FileTooLarge(AppError):
     """The upload is larger than the configured byte limit."""
 
@@ -192,6 +208,7 @@ class FileTooLarge(AppError):
         """State the limit without repeating the file size or the path."""
         super().__init__("That file is larger than the upload limit.")
 
+
 class TooManyPages(AppError):
     """The document has more pages than the configured limit."""
 
@@ -201,6 +218,7 @@ class TooManyPages(AppError):
     def __init__(self) -> None:
         """State the page limit without the document contents."""
         super().__init__("That document has more pages than the upload limit.")
+
 
 class UnreadableDocument(AppError):
     """The bytes look like a supported type but do not parse."""
@@ -214,6 +232,7 @@ class UnreadableDocument(AppError):
             "This file is unreadable or corrupt. Upload a clearer copy of the invoice."
         )
 
+
 class UploadNotConfigured(AppError):
     """Upload limits or private storage are not available."""
 
@@ -223,6 +242,7 @@ class UploadNotConfigured(AppError):
     def __init__(self) -> None:
         """Use a generic sentence. The storage path stays in the server log."""
         super().__init__("Invoice upload is not available.")
+
 
 class StaleVersion(AppError):
     """The invoice changed after the caller read it."""
@@ -234,6 +254,7 @@ class StaleVersion(AppError):
         """Ask the caller to reload. The stored values are not echoed."""
         super().__init__("This invoice changed. Reload it and try again.")
 
+
 class InvoiceLocked(AppError):
     """An approved invoice cannot be edited or deleted."""
 
@@ -243,6 +264,7 @@ class InvoiceLocked(AppError):
     def __init__(self) -> None:
         """State that approval closed the financial record."""
         super().__init__("An approved invoice cannot be changed or deleted.")
+
 
 class TransitionRejected(AppError):
     """The role, state, or validation result does not allow this action."""
@@ -258,6 +280,7 @@ class TransitionRejected(AppError):
         """
         super().__init__(message)
 
+
 class SafeguardSettingRejected(AppError):
     """An administrator tried to switch off a fixed safeguard."""
 
@@ -267,6 +290,7 @@ class SafeguardSettingRejected(AppError):
     def __init__(self) -> None:
         """Refuse the setting without naming an internal flag the client can toggle."""
         super().__init__("That control cannot be switched off.")
+
 
 class RetryNotAllowed(AppError):
     """This invoice cannot be queued for extraction again."""
@@ -278,6 +302,7 @@ class RetryNotAllowed(AppError):
         """Explain the refusal without the document contents."""
         super().__init__("That invoice cannot be sent for extraction again.")
 
+
 class InvoiceNotFound(AppError):
     """The invoice is missing, or it is outside the caller's scope."""
 
@@ -287,6 +312,7 @@ class InvoiceNotFound(AppError):
     def __init__(self) -> None:
         """Use one sentence for a missing invoice and an out-of-scope invoice."""
         super().__init__("That invoice was not found.")
+
 
 class UserNotFound(AppError):
     """An admin named an account that does not exist."""
@@ -298,6 +324,7 @@ class UserNotFound(AppError):
         """Use the missing-account sentence."""
         super().__init__("That account was not found.")
 
+
 class StaffPinRejected(AppError):
     """The staff-deletion pin did not match. The pin is not repeated."""
 
@@ -308,6 +335,7 @@ class StaffPinRejected(AppError):
         """Use one sentence for a wrong pin."""
         super().__init__("The security pin was not accepted.")
 
+
 class StaffDeletionUnavailable(AppError):
     """No staff-deletion pin is configured, so deletion stays closed."""
 
@@ -317,6 +345,7 @@ class StaffDeletionUnavailable(AppError):
     def __init__(self) -> None:
         """Tell the administrator to configure deletion before using it."""
         super().__init__("Staff deletion is not available.")
+
 
 class StaffDeleteRejected(AppError):
     """This account cannot be deleted. Disabling it may still be allowed."""
@@ -332,6 +361,7 @@ class StaffDeleteRejected(AppError):
         """
         super().__init__(message)
 
+
 class SupplierNotFound(AppError):
     """An administrator named a supplier that does not exist."""
 
@@ -341,6 +371,7 @@ class SupplierNotFound(AppError):
     def __init__(self) -> None:
         """Use the missing-supplier sentence."""
         super().__init__("That supplier was not found.")
+
 
 class PurchaseOrderRejected(AppError):
     """A purchase order cannot be stored."""
@@ -356,6 +387,7 @@ class PurchaseOrderRejected(AppError):
         """
         super().__init__(message)
 
+
 class CustomerNotFound(AppError):
     """An administrator named a customer that does not exist."""
 
@@ -365,6 +397,7 @@ class CustomerNotFound(AppError):
     def __init__(self) -> None:
         """Use the missing-customer sentence."""
         super().__init__("That customer was not found.")
+
 
 class CustomerRejected(AppError):
     """A customer cannot be stored."""
@@ -379,6 +412,7 @@ class CustomerRejected(AppError):
             message: Public explanation.
         """
         super().__init__(message)
+
 
 class SupplierRejected(AppError):
     """A supplier name or alias cannot be stored."""

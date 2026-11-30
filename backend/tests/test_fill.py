@@ -38,6 +38,7 @@ def test_line_taxable_and_same_state_gst_use_decimal() -> None:
     assert fields["line_sgst"] == "180.00"
     assert fields["line_igst"] == "0.00"
 
+
 def test_different_state_uses_igst_and_due_date_uses_the_terms() -> None:
     """A different place of supply is IGST. Due date adds the named days."""
     row = {
@@ -70,6 +71,7 @@ def test_different_state_uses_igst_and_due_date_uses_the_terms() -> None:
     assert "supplier_phone" in absences
     assert fields["supplier_phone"] == ""
 
+
 def test_due_date_not_mandatory_is_logged_as_that_choice() -> None:
     """Not mandatory clears the due date and names that choice."""
     fields, labels, absences = resolve_clerk_actions(
@@ -80,6 +82,7 @@ def test_due_date_not_mandatory_is_logged_as_that_choice() -> None:
     assert fields["due_date"] == ""
     assert "due_date" in absences
     assert labels["due_date"] == "Not mandatory"
+
 
 def test_missing_buyer_field_can_be_not_mandatory() -> None:
     """An empty buyer field can be marked not mandatory."""
@@ -95,12 +98,14 @@ def test_missing_buyer_field_can_be_not_mandatory() -> None:
     assert labels["customer_gstin"] == "Not mandatory"
     assert labels["customer_state"] == "Not mandatory"
 
+
 def test_gst_amount_is_calculated_when_the_states_are_missing() -> None:
     """A single GST amount does not need the state split."""
     lines = [{"line_number": 1, "taxable_value": Decimal("100"), "gst_rate": Decimal("18")}]
     fields, _labels, _absences = resolve_clerk_actions({}, lines, {"line_gst": CALCULATE})
     assert fields["line_gst"] == "18.00"
     assert "line_cgst" not in fields
+
 
 def test_amount_in_words_uses_rupees_and_refuses_a_missing_total() -> None:
     """INR uses the rupee sentence. A missing total is refused."""
